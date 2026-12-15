@@ -1,0 +1,13 @@
+{
+  "name": "gezeiten-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build-data.mjs && esbuild predictor-entry.mjs --bundle --minify --format=iife --global-name=Tide --target=es2020 --outfile=../vendor/tide-predictor.min.js"
+  },
+  "devDependencies": {
+    "@neaps/tide-database": "0.10.20260924",
+    "@neaps/tide-predictor": "0.11.0",
+    "esbuild": "0.24.2"
+  }
+}

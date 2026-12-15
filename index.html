@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Ebbe oder Flut</title>
+<script src="vendor/tide-predictor.min.js"></script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -39,7 +40,10 @@ button.sec{background:transparent;color:var(--blue);padding-inline:0}
 #recent{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #recent:empty{display:none}
 #recent button{background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:14px;min-height:36px;padding:6px 14px}
+#src{font-size:14px;letter-spacing:-.224px;color:var(--mut);margin:10px 4px 0}
+#src:empty{display:none}
 #err{color:#e30000;font-size:14px}
+small a{color:inherit}
 small{display:block;color:var(--mut);font-size:12px;letter-spacing:-.12px;line-height:1.4;margin-top:32px}
 </style>
 </head>
@@ -50,6 +54,7 @@ small{display:block;color:var(--mut);font-size:12px;letter-spacing:-.12px;line-h
   <p id="state">…</p>
   <p id="sub"></p>
   <svg id="chart" role="img" aria-label="Wasserstand-Kurve"></svg>
+  <p id="src"></p>
   <div class="grid" id="next"></div>
   <div class="moon" id="moon"></div>
   <p id="err"></p>
@@ -59,7 +64,7 @@ small{display:block;color:var(--mut);font-size:12px;letter-spacing:-.12px;line-h
   </form>
   <div id="recent"></div>
   <button type="button" class="sec" id="loc">Meinen Standort nutzen ›</button>
-  <small>Ortssuche: © OpenStreetMap-Mitwirkende (Nominatim). Modelldaten von Open-Meteo (Marine API, Wasserstand relativ zum Meeresspiegel), stündlich und interpoliert. Die Zeiten können um bis zu etwa eine Stunde von Gezeitentafeln abweichen, der Rhythmus stimmt. Nicht für die Navigation geeignet, verbindlich sind die amtlichen Gezeitentafeln (z. B. BSH).</small>
+  <small>Gezeiten berechnet aus den harmonischen Konstanten der nächsten Pegelstation (<a href="https://github.com/openwatersio/tide-database">Neaps-Gezeitendatenbank</a>: TICON-4 CC BY 4.0, NOAA u. a.). Ohne Pegel im Umkreis von 150 km: Modelldaten von Open-Meteo. Ortssuche: © OpenStreetMap-Mitwirkende. Nicht für die Navigation geeignet, verbindlich sind die amtlichen Gezeitentafeln (z. B. BSH).</small>
 </main>
 <script>
 {
@@ -68,20 +73,47 @@ const fmtT=d=>d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 const fmtD=d=>{const t=new Date();const same=d.toDateString()===t.toDateString();return (same?'heute ':d.toLocaleDateString('de-DE',{weekday:'short'})+' ')+fmtT(d)};
 let data=null;
 
-let seq=0;
+let seq=0,exList=null,src=null;
+const MAXKM=150;
+let idxP=null;const tiles={};
+function km(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
+
+// Nächste Pegelstation aus der Neaps-Datenbank (TICON-4, NOAA u. a.), nur Kachel der Station laden
+async function stationFor(lat,lon){
+  idxP??=fetch('data/index.json').then(r=>r.json());
+  const idx=await idxP;let best=null,bd=Infinity;
+  for(const s of idx){const d=km(lat,lon,s[0],s[1]);if(d<bd){bd=d;best=s}}
+  if(!best||bd>MAXKM)return null;
+  tiles[best[2]]??=fetch(`data/t/${best[2]}.json`).then(r=>r.json());
+  return {st:(await tiles[best[2]])[best[3]],dist:bd};
+}
+
 async function load(lat,lon,name){
-  const my=++seq;
+  const my=++seq;lat=+lat;lon=+lon;
   $('err').textContent='';$('state').textContent='…';$('place').textContent=name||'Lade …';
   try{
-    const u=`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=sea_level_height_msl&timeformat=unixtime&past_days=1&forecast_days=3&cell_selection=sea`;
-    const r=await fetch(u);const j=await r.json();
-    if(j.error) throw new Error(j.reason);
-    const t=j.hourly.time,h=j.hourly.sea_level_height_msl;
-    if(my!==seq) return;
-    const pts=t.map((s,i)=>({t:s*1000,h:h[i]})).filter(p=>p.h!=null);
-    if(pts.length<10) throw new Error('Für diesen Ort gibt es keine Gezeitendaten. Liegt er am Meer?');
-    data=pts;
-    if(!name) $('place').textContent=`Dein Standort (${(+lat).toFixed(3)}°, ${(+lon).toFixed(3)}°)`;
+    const now=Date.now(),start=new Date(now-24*36e5),end=new Date(now+72*36e5);
+    let found=null;
+    try{if(window.Tide)found=await stationFor(lat,lon)}catch{}
+    if(my!==seq)return;
+    if(found){
+      const ps=Tide.useStation(found.st,found.dist);
+      data=ps.getTimelinePrediction({start,end,timeFidelity:600}).timeline.map(p=>({t:+p.time,h:p.level}));
+      exList=ps.getExtremesPrediction({start,end}).extremes.map(e=>({t:+e.time,h:e.level,hi:e.high}));
+      const d=found.dist,st=found.st;
+      src={station:true,text:`Berechnet für Pegel ${d<3?'vor Ort':st.name+' ('+Math.round(d)+' km entfernt)'} · Höhen über Seekartennull (${st.chart_datum||'LAT'})`};
+    }else{
+      const u=`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=sea_level_height_msl&timeformat=unixtime&past_days=1&forecast_days=3&cell_selection=sea`;
+      const r=await fetch(u);const j=await r.json();
+      if(j.error) throw new Error(j.reason);
+      if(my!==seq)return;
+      const t=j.hourly.time,h=j.hourly.sea_level_height_msl;
+      const pts=t.map((s,i)=>({t:s*1000,h:h[i]})).filter(p=>p.h!=null);
+      if(pts.length<10) throw new Error('Für diesen Ort gibt es keine Gezeitendaten. Liegt er am Meer?');
+      data=pts;exList=null;
+      src={station:false,text:'Kein Pegel in der Nähe: Modelldaten von Open-Meteo, Zeiten können bis zu einer Stunde abweichen · Höhen relativ zum Meeresspiegel'};
+    }
+    if(!name) $('place').textContent=`Dein Standort (${lat.toFixed(3)}°, ${lon.toFixed(3)}°)`;
     render();
   }catch(e){$('state').textContent='–';$('err').textContent=e.message||'Laden fehlgeschlagen.'}
 }
@@ -109,19 +141,21 @@ function extrema(){
 
 function render(){
   const now=Date.now(),h=at(now),rising=at(now+10*60e3)>h;
-  const ex=extrema(),fut=ex.filter(x=>x.t>now),past=ex.filter(x=>x.t<=now);
+  const ex=exList||extrema(),fut=ex.filter(x=>x.t>now),past=ex.filter(x=>x.t<=now);
   const last=past[past.length-1],next=fut[0];
   let label;
   if(next&&next.t-now<45*60e3) label=next.hi?'Hochwasser':'Niedrigwasser';
   else if(last&&now-last.t<45*60e3) label=last.hi?'Hochwasser':'Niedrigwasser';
   else label=rising?'Flut':'Ebbe';
   $('state').innerHTML=`${label} <span class="arrow">${rising?'↑':'↓'}</span>`;
-  $('sub').textContent=`Wasser ${rising?'steigt':'fällt'} · aktuell ${h>=0?'+':''}${h.toFixed(2)} m${next?` · ${next.hi?'Hochwasser':'Niedrigwasser'} in ${dur(next.t-now)}`:''}`;
-  $('next').innerHTML=fut.slice(0,4).map(x=>[x.hi?'Hochwasser':'Niedrigwasser',x]).map(([l,x])=>`<div class="box"><span>${l}</span><b>${fmtD(new Date(x.t))}</b><span>${sgn(x.h)} m</span></div>`).join('');
+  $('sub').textContent=`Wasser ${rising?'steigt':'fällt'} · aktuell ${fmtH(h)} m${next?` · ${next.hi?'Hochwasser':'Niedrigwasser'} in ${dur(next.t-now)}`:''}`;
+  $('next').innerHTML=fut.slice(0,4).map(x=>[x.hi?'Hochwasser':'Niedrigwasser',x]).map(([l,x])=>`<div class="box"><span>${l}</span><b>${fmtD(new Date(x.t))}</b><span>${fmtH(x.h)} m</span></div>`).join('');
   draw(ex,now);
+  $('src').textContent=src?src.text:'';
   renderMoon(now);
 }
 
+const fmtH=v=>src&&src.station?v.toFixed(2):sgn(v);
 const sgn=v=>{const s=v.toFixed(2);return s==="-0.00"?"0.00":(v>=0?"+":"")+s};
 function dur(ms){const m=Math.round(ms/60e3);return m<60?`${m} Min.`:`${Math.floor(m/60)} Std. ${m%60} Min.`}
 
