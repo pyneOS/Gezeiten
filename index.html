@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Ebbe oder Flut</title>
+<style>
+/* Stil nach Apple DESIGN.md (VoltAgent/awesome-design-md) */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#272729);--ink:light-dark(#1d1d1f,#fff);--mut:light-dark(#7a7a7a,#a1a1a6);--line:light-dark(#e0e0e0,#3a3a3c);--blue:light-dark(#0066cc,#2997ff);--fill:light-dark(#e8f1fb,#16304d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 "SF Pro Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.374px;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);-webkit-font-smoothing:antialiased}
+main{max-width:640px;margin:0 auto;padding:32px 17px 48px}
+h1{font-size:14px;font-weight:600;letter-spacing:-.224px;color:var(--mut);margin:0}
+#place{font-size:21px;font-weight:600;letter-spacing:.231px;margin:2px 0 24px}
+#state{font:600 56px/1.07 "SF Pro Display",system-ui,-apple-system,sans-serif;letter-spacing:-.28px;margin:0}
+#sub{font-size:17px;color:var(--mut);margin:8px 0 24px}
+.arrow{color:var(--blue)}
+svg{display:block;width:100%;height:220px;background:var(--card);border-radius:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.box{background:var(--card);border-radius:18px;padding:17px}
+.box b{display:block;font-size:24px;font-weight:600;letter-spacing:-.374px;line-height:1.2;margin:2px 0}
+.box span{font-size:14px;letter-spacing:-.224px;color:var(--mut)}
+form{display:flex;gap:8px;margin-top:24px}
+input{flex:1;font:inherit;font-size:17px;padding:11px 17px;border-radius:9999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button{font:inherit;min-height:44px;padding:11px 22px;border:0;border-radius:9999px;background:var(--blue);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--blue);padding-inline:0}
+#err{color:#e30000;font-size:14px}
+small{display:block;color:var(--mut);font-size:12px;letter-spacing:-.12px;line-height:1.4;margin-top:32px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Gezeiten jetzt</h1>
+  <p id="place">Standort wird ermittelt …</p>
+  <p id="state">…</p>
+  <p id="sub"></p>
+  <svg id="chart" role="img" aria-label="Wasserstand-Kurve"></svg>
+  <div class="grid" id="next"></div>
+  <p id="err"></p>
+  <form id="f">
+    <input id="q" placeholder="Ort suchen, z. B. Büsum" autocomplete="off">
+    <button>Suchen</button>
+  </form>
+  <button type="button" class="sec" id="loc">Meinen Standort nutzen ›</button>
+  <small>Modelldaten von Open-Meteo (Marine API, Wasserstand relativ zum Meeresspiegel), stündlich und interpoliert. Nicht für die Navigation geeignet, verbindlich sind die amtlichen Gezeitentafeln (z. B. BSH).</small>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmtT=d=>d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+const fmtD=d=>{const t=new Date();const same=d.toDateString()===t.toDateString();return (same?'heute ':d.toLocaleDateString('de-DE',{weekday:'short'})+' ')+fmtT(d)};
+let data=null;
+
+async function load(lat,lon,name){
+  $('err').textContent='';$('state').textContent='…';$('place').textContent=name||'Lade …';
+  try{
+    const u=`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=sea_level_height_msl&timeformat=unixtime&past_days=1&forecast_days=3&cell_selection=sea`;
+    const r=await fetch(u);const j=await r.json();
+    if(j.error) throw new Error(j.reason);
+    const t=j.hourly.time,h=j.hourly.sea_level_height_msl;
+    const pts=t.map((s,i)=>({t:s*1000,h:h[i]})).filter(p=>p.h!=null);
+    if(pts.length<10) throw new Error('Für diesen Ort gibt es keine Gezeitendaten. Liegt er am Meer?');
+    data=pts;
+    if(!name) $('place').textContent=`Dein Standort (${(+lat).toFixed(3)}°, ${(+lon).toFixed(3)}°)`;
+    render();
+  }catch(e){$('state').textContent='–';$('err').textContent=e.message||'Laden fehlgeschlagen.'}
+}
+
+// Kubische Interpolation (Catmull-Rom) für glatte Kurve
+function at(ms){
+  const p=data;let i=p.findIndex(x=>x.t>ms)-1;
+  if(i<0)i=0;if(i>p.length-2)i=p.length-2;
+  const a=p[Math.max(i-1,0)].h,b=p[i].h,c=p[i+1].h,d=p[Math.min(i+2,p.length-1)].h;
+  const x=(ms-p[i].t)/(p[i+1].t-p[i].t);
+  return b+0.5*x*(c-a+x*(2*a-5*b+4*c-d+x*(3*(b-c)+d-a)));
+}
+
+function extrema(){
+  const out=[],step=5*60e3,s=data[1].t,e=data[data.length-2].t;
+  let prev=at(s),cur=at(s+step);
+  for(let m=s+2*step;m<e;m+=step){
+    const nx=at(m);
+    if(cur>prev&&cur>=nx)out.push({t:m-step,h:cur,hi:true});
+    if(cur<prev&&cur<=nx)out.push({t:m-step,h:cur,hi:false});
+    prev=cur;cur=nx;
+  }
+  return out;
+}
+
+function render(){
+  const now=Date.now(),h=at(now),rising=at(now+10*60e3)>h;
+  const ex=extrema(),fut=ex.filter(x=>x.t>now),past=ex.filter(x=>x.t<=now);
+  const last=past[past.length-1],next=fut[0];
+  let label;
+  if(next&&next.t-now<45*60e3) label=next.hi?'Hochwasser':'Niedrigwasser';
+  else if(last&&now-last.t<45*60e3) label=last.hi?'Hochwasser':'Niedrigwasser';
+  else label=rising?'Flut':'Ebbe';
+  $('state').innerHTML=`${label} <span class="arrow">${rising?'↑':'↓'}</span>`;
+  $('sub').textContent=`Wasser ${rising?'steigt':'fällt'} · aktuell ${h>=0?'+':''}${h.toFixed(2)} m${next?` · ${next.hi?'Hochwasser':'Niedrigwasser'} in ${dur(next.t-now)}`:''}`;
+  $('next').innerHTML=fut.slice(0,4).map(x=>[x.hi?'Hochwasser':'Niedrigwasser',x]).map(([l,x])=>`<div class="box"><span>${l}</span><b>${fmtD(new Date(x.t))}</b><span>${x.h>=0?'+':''}${x.h.toFixed(2)} m</span></div>`).join('');
+  draw(ex,now);
+}
+
+function dur(ms){const m=Math.round(ms/60e3);return m<60?`${m} Min.`:`${Math.floor(m/60)} Std. ${m%60} Min.`}
+
+function draw(ex,now){
+  const svg=$('chart'),W=svg.clientWidth||360,H=220,pad=22;
+  const s=now-9*3600e3,e=now+15*3600e3;
+  const xs=[],n=120;for(let i=0;i<=n;i++){const t=s+(e-s)*i/n;xs.push([t,at(t)])}
+  const hs=xs.map(p=>p[1]),mn=Math.min(...hs),mx=Math.max(...hs),rg=(mx-mn)||1;
+  const X=t=>(t-s)/(e-s)*W,Y=v=>pad+(1-(v-mn)/rg)*(H-2*pad-14);
+  const line=xs.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+  let g=`<path d="${line} L${W} ${H} L0 ${H}Z" fill="var(--fill)"/><path d="${line}" fill="none" stroke="var(--blue)" stroke-width="3"/>`;
+  for(const x of ex.filter(x=>x.t>s&&x.t<e)){
+    const cx=X(x.t),cy=Y(x.h);
+    g+=`<circle cx="${cx}" cy="${cy}" r="4" fill="var(--blue)"/><text x="${cx}" y="${x.hi?cy-9:cy+18}" text-anchor="middle" font-size="12" fill="var(--mut)">${fmtT(new Date(x.t))}</text>`;
+  }
+  const nx=X(now);
+  g+=`<line x1="${nx}" x2="${nx}" y1="8" y2="${H}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="${nx}" cy="${Y(at(now))}" r="7" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/><text x="${nx+6}" y="16" font-size="12" fill="var(--mut)">jetzt</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+
+function locate(){
+  if(!navigator.geolocation){$('err').textContent='Standort nicht verfügbar, bitte Ort suchen.';return}
+  $('place').textContent='Standort wird ermittelt …';
+  navigator.geolocation.getCurrentPosition(
+    p=>load(p.coords.latitude,p.coords.longitude),
+    ()=>{$('place').textContent='Kein Standort';$('state').textContent='–';$('err').textContent='Standortfreigabe abgelehnt, bitte Ort suchen.'},
+    {enableHighAccuracy:false,timeout:10000,maximumAge:600000});
+}
+
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();const q=$('q').value.trim();if(!q)return;
+  try{
+    const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=de`);
+    const j=await r.json();const p=j.results&&j.results[0];
+    if(!p){$('err').textContent='Ort nicht gefunden.';return}
+    load(p.latitude,p.longitude,[p.name,p.admin1,p.country].filter(Boolean).join(', '));
+  }catch{$('err').textContent='Suche fehlgeschlagen.'}
+});
+$('loc').addEventListener('click',locate);
+new ResizeObserver(()=>data&&render()).observe($('chart'));
+setInterval(()=>data&&render(),60e3);
+locate();
+}
+</script>
+</body>
+</html>
