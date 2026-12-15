@@ -75,7 +75,7 @@ body.off #offline{display:block}
 .lvl{position:absolute;right:18px;bottom:calc(var(--lvl) + 14px);z-index:2;font-size:13px;font-weight:600;padding:3px 9px;border-radius:9999px;background:rgba(255,255,255,.9);color:#0b4f8f;transition:bottom 1.2s ease}
 .lvl:empty{display:none}
 h2{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;letter-spacing:-.1px;color:var(--mut);margin:26px 4px 8px}
-h2:has(+.wx:empty),h2:has(+.bath:empty),h2:has(+.grid:empty),h2:has(+#chart:empty){display:none}
+h2:has(+.moon:empty),.moon:empty,h2:has(+.wx:empty),h2:has(+.bath:empty),h2:has(+.grid:empty),h2:has(+#chart:empty){display:none}
 h2 svg{width:16px;height:16px;flex:none;background:none;border-radius:0;color:var(--blue)}
 #chart:empty,#chart:empty+#src{display:none}
 #chart{display:block;width:100%;height:220px;background:var(--card);border-radius:22px}
@@ -121,17 +121,60 @@ button.sec{background:transparent;color:var(--blue);padding-inline:0}
 #err{color:#e30000;font-size:14px}
 small a{color:inherit}
 small{display:block;color:var(--mut);font-size:12px;letter-spacing:-.12px;line-height:1.4;margin-top:32px}
+/* Startbildschirm */
+#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;text-align:center;background:linear-gradient(180deg,#3d8fd6 0%,#0b4f8f 100%);transition:opacity .55s ease,transform .55s ease;overflow:hidden}
+#splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#splash .logo{width:104px;height:104px;border-radius:26px;overflow:hidden;box-shadow:0 18px 40px rgba(0,25,60,.35);margin-bottom:18px;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+#splash .logo svg{display:block;width:100%;height:100%}
+#splash .lw{animation:bob 2.4s ease-in-out infinite}
+#splash .lw2{animation:bob 2.4s ease-in-out -1.2s infinite}
+#splash h2{all:unset;font:700 34px/1.1 "SF Pro Display",system-ui,-apple-system,sans-serif;letter-spacing:-.6px;animation:up .6s .1s both}
+#splash .tag{margin:0;font-size:17px;opacity:.85;animation:up .6s .18s both}
+#splash .st{margin:26px 0 0;font-size:15px;font-weight:600;opacity:.9;display:flex;align-items:center;gap:10px;animation:up .6s .26s both}
+#splash .dots{display:inline-flex;gap:4px}
+#splash .dots i{width:6px;height:6px;border-radius:50%;background:#fff;animation:dot 1.2s ease-in-out infinite}
+#splash .dots i:nth-child(2){animation-delay:.15s}#splash .dots i:nth-child(3){animation-delay:.3s}
+#splash .sea{position:absolute;left:0;right:0;bottom:0;height:22%}
+#splash .sea svg{position:absolute;left:0;bottom:100%;width:200%;height:30px;margin-bottom:-1px}
+#splash .sea .a{animation:drift 7s linear infinite}#splash .sea .b{animation:drift 11s linear infinite reverse;opacity:.55;bottom:calc(100% + 7px)}
+#splash .sea div{position:absolute;inset:0;background:#0a4a86}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@keyframes bob{50%{transform:translateY(-14px)}}
+@keyframes dot{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+.hbtns{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hbtns button{background:rgba(255,255,255,.95);color:#0b4f8f;font-weight:600}
+.hbtns button.ghost{background:rgba(255,255,255,.22);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.hbtns:empty{display:none}
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-live="polite">
+  <div class="logo"><svg viewBox="0 0 512 512" aria-hidden="true">
+    <rect width="512" height="512" fill="#0066cc"/>
+    <circle cx="356" cy="150" r="58" fill="#f5c542"/>
+    <path class="lw" d="M-60 300 C20 250 100 250 180 300 S340 350 420 300 S540 250 600 280 V560 H-60Z" fill="#2997ff"/>
+    <path class="lw2" d="M-60 360 C20 310 100 310 180 360 S340 410 420 360 S540 310 600 340 V560 H-60Z" fill="#f2f7fc"/>
+  </svg></div>
+  <h2>Gezeiten</h2>
+  <p class="tag">Ebbe oder Flut, genau jetzt</p>
+  <p class="st"><span class="dots"><i></i><i></i><i></i></span><span id="splashMsg">Wird gestartet …</span></p>
+  <div class="sea" aria-hidden="true">
+    <svg class="b" viewBox="0 0 1200 30" preserveAspectRatio="none"><path d="M0 15 Q75 3 150 15 T300 15 T450 15 T600 15 T750 15 T900 15 T1050 15 T1200 15 V30 H0Z" fill="#5fb0ea"/></svg>
+    <svg class="a" viewBox="0 0 1200 30" preserveAspectRatio="none"><path d="M0 15 Q100 0 200 15 T400 15 T600 15 T800 15 T1000 15 T1200 15 V30 H0Z" fill="#0a4a86"/></svg>
+    <div></div>
+  </div>
+</div>
 <main>
   <header id="hero">
     <div id="fx"></div>
     <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Gezeiten jetzt</h1>
-    <p id="place">Standort wird ermittelt …</p>
-    <p id="state">…</p>
+    <p id="place">&nbsp;</p>
+    <p id="state">&nbsp;</p>
     <p id="sub"></p>
     <div class="pill" id="pill"></div>
+    <div class="hbtns" id="hbtns"></div>
     <p id="offline">Offline: Gezeiten werden auf dem Handy berechnet, Wetter braucht Internet.</p>
     <span class="lvl" id="lvl"></span>
     <div class="hwx" id="hwx"></div>
@@ -337,7 +380,8 @@ async function stationFor(lat,lon){
 
 async function load(lat,lon,name){
   const my=++seq;lat=+lat;lon=+lon;
-  $('err').textContent='';$('state').textContent='…';$('place').textContent=name||'Lade …';
+  $('err').textContent='';$('hbtns').textContent='';splash('Gezeiten werden berechnet …');
+  if(!$('splash'))$('state').textContent='…';$('place').textContent=name||'Dein Standort';
   try{
     const now=Date.now(),start=new Date(now-24*36e5),end=new Date(now+72*36e5);
     let found=null;
@@ -365,8 +409,8 @@ async function load(lat,lon,name){
     }
     loadWeather(lat,lon,my);
     if(!name) $('place').textContent=`Dein Standort (${lat.toFixed(3)}°, ${lon.toFixed(3)}°)`;
-    render();
-  }catch(e){$('state').textContent='–';$('err').textContent=e.message||'Laden fehlgeschlagen.'}
+    render();hideSplash();
+  }catch(e){hideSplash();$('state').textContent='–';$('err').textContent=e.message||'Laden fehlgeschlagen.'}
 }
 
 // Kubische Interpolation (Catmull-Rom) für glatte Kurve
@@ -447,13 +491,29 @@ function draw(ex,now){
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
 }
 
+// Startbildschirm: mindestens kurz zeigen, dann weich ausblenden
+const splashT0=Date.now();
+function splash(m){const e=$('splashMsg');if(e)e.textContent=m}
+function hideSplash(){const s=$('splash');if(!s||s.dataset.out)return;s.dataset.out=1;
+  setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),600)},Math.max(0,900-(Date.now()-splashT0)))}
+setTimeout(hideSplash,15000);
+// Ohne Standort: letzten Ort laden oder freundlich fragen
+function noLocation(why){
+  const r=getRecent()[0];
+  if(r){splash(`Letzter Ort: ${r.name.split(', ')[0]}`);load(r.lat,r.lon,r.name);return}
+  hideSplash();
+  $('place').textContent='Willkommen';$('state').textContent='Wo bist du?';
+  $('sub').textContent=why+' Such einen Ort oder erlaube den Standort.';
+  $('pill').textContent='';$('hero').style.setProperty('--lvl','20%');
+  $('hbtns').innerHTML='<button type="button" data-a="q">Ort suchen</button><button type="button" class="ghost" data-a="loc">Standort nutzen</button>';
+}
 function locate(){
   const my=++seq;
-  if(!navigator.geolocation){$('err').textContent='Standort nicht verfügbar, bitte Ort suchen.';return}
-  $('place').textContent='Standort wird ermittelt …';
+  if(!navigator.geolocation){noLocation('Dieses Gerät gibt keinen Standort heraus.');return}
+  splash('Standort wird ermittelt …');
   navigator.geolocation.getCurrentPosition(
     p=>my===seq&&load(p.coords.latitude,p.coords.longitude),
-    ()=>{if(my!==seq)return;$('place').textContent='Kein Standort';$('state').textContent='–';$('err').textContent='Standortfreigabe abgelehnt, bitte Ort suchen.'},
+    e=>{if(my!==seq)return;noLocation(e&&e.code===1?'Der Standort ist nicht freigegeben.':'Der Standort war nicht zu ermitteln.')},
     {enableHighAccuracy:false,timeout:10000,maximumAge:600000});
 }
 
@@ -525,6 +585,9 @@ function renderMoon(now){
 }
 
 $('loc').addEventListener('click',locate);
+$('hbtns').addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;
+  if(a==='q'){$('q').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('q').focus(),350)}
+  if(a==='loc')locate();});
 $('src').addEventListener('click',e=>{
   const b=e.target.closest('button[data-d]');if(!b||!base)return;
   const d=+b.dataset.d,v=d?getOff(base.key)+d:0;setOff(base.key,v);applyCorr();render();
