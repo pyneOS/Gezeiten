@@ -16,6 +16,7 @@ h1{font-size:14px;font-weight:600;letter-spacing:-.224px;color:var(--mut);margin
 #state{font:600 56px/1.07 "SF Pro Display",system-ui,-apple-system,sans-serif;letter-spacing:-.28px;margin:0}
 #sub{font-size:17px;color:var(--mut);margin:8px 0 24px}
 .arrow{color:var(--blue)}
+svg:empty{display:none}
 svg{display:block;width:100%;height:220px;background:var(--card);border-radius:18px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
 .box{background:var(--card);border-radius:18px;padding:17px}
@@ -44,7 +45,7 @@ small{display:block;color:var(--mut);font-size:12px;letter-spacing:-.12px;line-h
     <button>Suchen</button>
   </form>
   <button type="button" class="sec" id="loc">Meinen Standort nutzen ›</button>
-  <small>Modelldaten von Open-Meteo (Marine API, Wasserstand relativ zum Meeresspiegel), stündlich und interpoliert. Nicht für die Navigation geeignet, verbindlich sind die amtlichen Gezeitentafeln (z. B. BSH).</small>
+  <small>Ortssuche: © OpenStreetMap-Mitwirkende (Nominatim). Modelldaten von Open-Meteo (Marine API, Wasserstand relativ zum Meeresspiegel), stündlich und interpoliert. Nicht für die Navigation geeignet, verbindlich sind die amtlichen Gezeitentafeln (z. B. BSH).</small>
 </main>
 <script>
 {
@@ -133,13 +134,30 @@ function locate(){
 
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();const q=$('q').value.trim();if(!q)return;
+  $('err').textContent='';$('place').textContent='Suche …';
   try{
-    const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=de`);
-    const j=await r.json();const p=j.results&&j.results[0];
-    if(!p){$('err').textContent='Ort nicht gefunden.';return}
-    load(p.latitude,p.longitude,[p.name,p.admin1,p.country].filter(Boolean).join(', '));
+    const p=await geocode(q);
+    if(!p){$('place').textContent='';$('err').textContent='Ort nicht gefunden. Versuch es z. B. mit „Ko Lanta“ oder „Büsum“.';return}
+    load(p.lat,p.lon,p.name);
   }catch{$('err').textContent='Suche fehlgeschlagen.'}
 });
+
+// 1. OpenStreetMap (versteht Freitext wie „Thailand Koh Lanta“), 2. Open-Meteo als Rückfall
+async function geocode(q){
+  try{
+    const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=de&q=${encodeURIComponent(q)}`);
+    const p=(await r.json())[0];
+    if(p) return {lat:p.lat,lon:p.lon,name:p.display_name.split(', ').filter((x,i,a)=>i<2||i===a.length-1).join(', ')};
+  }catch{}
+  const words=q.split(/[\s,]+/).filter(Boolean);
+  const tries=[q,...words.map((_,i)=>words.slice(i).join(' ')),...words.map((_,i)=>words.slice(0,words.length-i).join(' '))];
+  for(const t of [...new Set(tries)]){
+    const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(t)}&count=1&language=de`);
+    const p=((await r.json()).results||[])[0];
+    if(p) return {lat:p.latitude,lon:p.longitude,name:[p.name,p.admin1,p.country].filter(Boolean).join(', ')};
+  }
+  return null;
+}
 $('loc').addEventListener('click',locate);
 new ResizeObserver(()=>data&&render()).observe($('chart'));
 setInterval(()=>data&&render(),60e3);
