@@ -194,10 +194,13 @@ async function modelCorr(st,lat,lon,my){
     }
     const ratio=sd(b.map(p=>p[1]))/sd(a.map(p=>p[1]));
     if(best[1]<.95||ratio<.5||ratio>2)return;
-    auto={lag:best[0],ratio};applyCorr();if(data)render();
+    auto={lag:best[0],ratio};saveAuto(base&&base.key,auto);applyCorr();if(data)render();
   }catch{}
 }
 // Ortskorrektur 2 (von Hand): eigene Minuten je Ort, z. B. nach Gezeitentafel vor Ort
+// letzte automatische Anpassung je Ort merken, damit sie auch offline gilt
+function loadAuto(k){try{return(JSON.parse(localStorage.getItem('gz-auto'))||{})[k]||null}catch{return null}}
+function saveAuto(k,v){if(!k)return;try{const o=JSON.parse(localStorage.getItem('gz-auto'))||{};o[k]=v;localStorage.setItem('gz-auto',JSON.stringify(o))}catch{}}
 const placeKey=(la,lo)=>la.toFixed(2)+','+lo.toFixed(2);
 function getOff(k){try{return(JSON.parse(localStorage.getItem('gz-off'))||{})[k]||0}catch{return 0}}
 function setOff(k,v){try{const o=JSON.parse(localStorage.getItem('gz-off'))||{};if(v)o[k]=v;else delete o[k];localStorage.setItem('gz-off',JSON.stringify(o))}catch{}}
@@ -343,7 +346,7 @@ async function load(lat,lon,name){
       base={data:ps.getTimelinePrediction({start:s2,end:e2,timeFidelity:600}).timeline.map(p=>({t:+p.time,h:p.level})),
             ex:ps.getExtremesPrediction({start:s2,end:e2}).extremes.map(e=>({t:+e.time,h:e.level,hi:e.high})),
             st,dist:found.dist,msl:st.datums.MSL-(st.datums[st.chart_datum]??st.datums.MSL),key:placeKey(lat,lon)};
-      auto=null;applyCorr();
+      auto=loadAuto(base.key);applyCorr();
       if(found.dist>=5)modelCorr(st,lat,lon,my);
     }else{
       const u=`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=sea_level_height_msl&timeformat=unixtime&past_days=1&forecast_days=3&cell_selection=sea`;
