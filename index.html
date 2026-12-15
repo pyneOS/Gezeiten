@@ -112,6 +112,10 @@ button.sec{background:transparent;color:var(--blue);padding-inline:0}
 .wxg b{display:block;font-size:17px;font-weight:600;color:var(--ink);white-space:nowrap}
 .wxg i{display:inline-block;font-style:normal}
 #src{font-size:14px;letter-spacing:-.224px;color:var(--mut);margin:10px 4px 0}
+.adj{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px}
+.adj b{color:var(--ink);font-weight:600;min-width:62px;text-align:center}
+.adj button{min-height:36px;min-width:44px;padding:4px 12px;font-size:15px;background:var(--card);color:var(--blue);border:1px solid var(--line)}
+.adj .rs{border:0;background:none;min-width:0;padding-inline:4px;font-size:14px}
 #src:empty{display:none}
 #err{color:#e30000;font-size:14px}
 small a{color:inherit}
@@ -165,7 +169,51 @@ const fmtDay=d=>d.toDateString()===new Date().toDateString()?'heute':d.toLocaleD
 const fmtD=d=>{const t=new Date();const same=d.toDateString()===t.toDateString();return (same?'heute ':d.toLocaleDateString('de-DE',{weekday:'short'})+' ')+fmtT(d)};
 let data=null;
 
-let seq=0,exList=null,src=null,nights=[],wxNow=null;
+let seq=0,exList=null,src=null,nights=[],wxNow=null,base=null,auto=null;
+
+// Ortskorrektur 1 (automatisch): Das Open-Meteo-Modell wird am Pegel und am Zielort verglichen.
+// Zeitversatz und Verhältnis des Tidenhubs übertragen die Pegelvorhersage auf den Zielort
+// (wie bei einem Anschlussort in Gezeitentafeln). Nur wenn beide Kurven sehr ähnlich sind.
+async function modelCorr(st,lat,lon,my){
+  try{
+    const q=(la,lo)=>fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&minutely_15=sea_level_height_msl&timeformat=unixtime&past_days=2&forecast_days=2&cell_selection=sea`).then(r=>r.json());
+    const [A,B]=await Promise.all([q(st.latitude,st.longitude),q(lat,lon)]);
+    if(my!==seq||!A.minutely_15||!B.minutely_15)return;
+    if(A.latitude===B.latitude&&A.longitude===B.longitude)return; // gleiche Modellzelle
+    const ser=j=>j.minutely_15.time.map((t,i)=>[t*1000,j.minutely_15.sea_level_height_msl[i]]).filter(p=>p[1]!=null);
+    const a=ser(A),b=ser(B);if(a.length<100||b.length<100)return;
+    const lin=(arr,t)=>{let i=arr.findIndex(p=>p[0]>t);if(i<1)return null;const[p,q2]=[arr[i-1],arr[i]];return p[1]+(q2[1]-p[1])*(t-p[0])/(q2[0]-p[0])};
+    const t0=Math.max(a[0][0],b[0][0])+2*36e5,t1=Math.min(a[a.length-1][0],b[b.length-1][0])-2*36e5,ts=[];
+    for(let t=t0;t<t1;t+=10*6e4)ts.push(t);
+    const av=ts.map(t=>lin(a,t)),mean=v=>v.reduce((x,y)=>x+y,0)/v.length,sd=v=>{const m=mean(v);return Math.sqrt(mean(v.map(x=>(x-m)**2)))};
+    let best=[0,-1];
+    for(let lag=-90;lag<=90;lag+=1){
+      const bv=ts.map(t=>lin(b,t+lag*6e4));if(bv.includes(null))continue;
+      const ma=mean(av),mb=mean(bv);let n=0;for(let i=0;i<av.length;i++)n+=(av[i]-ma)*(bv[i]-mb);
+      const r=n/av.length/sd(av)/sd(bv);if(r>best[1])best=[lag,r];
+    }
+    const ratio=sd(b.map(p=>p[1]))/sd(a.map(p=>p[1]));
+    if(best[1]<.95||ratio<.5||ratio>2)return;
+    auto={lag:best[0],ratio};applyCorr();if(data)render();
+  }catch{}
+}
+// Ortskorrektur 2 (von Hand): eigene Minuten je Ort, z. B. nach Gezeitentafel vor Ort
+const placeKey=(la,lo)=>la.toFixed(2)+','+lo.toFixed(2);
+function getOff(k){try{return(JSON.parse(localStorage.getItem('gz-off'))||{})[k]||0}catch{return 0}}
+function setOff(k,v){try{const o=JSON.parse(localStorage.getItem('gz-off'))||{};if(v)o[k]=v;else delete o[k];localStorage.setItem('gz-off',JSON.stringify(o))}catch{}}
+function applyCorr(){
+  if(!base)return;
+  const man=getOff(base.key),lag=((auto?auto.lag:0)+man)*6e4,k=auto?auto.ratio:1,m=base.msl;
+  const f=p=>({...p,t:p.t+lag,h:m+(p.h-m)*k});
+  data=base.data.map(f);exList=base.ex.map(f);
+  const st=base.st,d=base.dist;
+  const sign=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v);
+  let txt=`Berechnet für Pegel ${d<3?'vor Ort':st.name+' ('+Math.round(d)+' km)'}`;
+  if(auto)txt+=`, übertragen auf deinen Ort: ${sign(auto.lag)} Min., Tidenhub ×${auto.ratio.toFixed(2)}`;
+  else if(d>=5)txt+=', ohne Ortsanpassung';
+  txt+=` · Höhen über Seekartennull (${st.chart_datum||'LAT'})`;
+  src={station:true,text:txt,man};
+}
 
 // Wetter (Open-Meteo Forecast) und Meer (Open-Meteo Marine): unabhängig von den Gezeiten, Fehler sind nicht schlimm
 const WMO={0:'Klar',1:'Überwiegend klar',2:'Teilweise bewölkt',3:'Bedeckt',45:'Nebel',48:'Nebel mit Reif',51:'Leichter Nieselregen',53:'Nieselregen',55:'Starker Nieselregen',56:'Gefrierender Niesel',57:'Gefrierender Niesel',61:'Leichter Regen',63:'Regen',65:'Starker Regen',66:'Gefrierender Regen',67:'Gefrierender Regen',71:'Leichter Schneefall',73:'Schneefall',75:'Starker Schneefall',77:'Schneegriesel',80:'Leichte Schauer',81:'Schauer',82:'Heftige Schauer',85:'Schneeschauer',86:'Schneeschauer',95:'Gewitter',96:'Gewitter mit Hagel',99:'Gewitter mit Hagel'};
@@ -289,11 +337,14 @@ async function load(lat,lon,name){
     try{if(window.Tide)found=await stationFor(lat,lon)}catch{}
     if(my!==seq)return;
     if(found){
-      const ps=Tide.useStation(found.st,found.dist);
-      data=ps.getTimelinePrediction({start,end,timeFidelity:600}).timeline.map(p=>({t:+p.time,h:p.level}));
-      exList=ps.getExtremesPrediction({start,end}).extremes.map(e=>({t:+e.time,h:e.level,hi:e.high}));
-      const d=found.dist,st=found.st;
-      src={station:true,text:`Berechnet für Pegel ${d<3?'vor Ort':st.name+' ('+Math.round(d)+' km entfernt)'} · Höhen über Seekartennull (${st.chart_datum||'LAT'})`};
+      const ps=Tide.useStation(found.st,found.dist),st=found.st;
+      // etwas mehr Zeitraum, damit Verschiebungen keine Lücken lassen
+      const s2=new Date(+start-3*36e5),e2=new Date(+end+3*36e5);
+      base={data:ps.getTimelinePrediction({start:s2,end:e2,timeFidelity:600}).timeline.map(p=>({t:+p.time,h:p.level})),
+            ex:ps.getExtremesPrediction({start:s2,end:e2}).extremes.map(e=>({t:+e.time,h:e.level,hi:e.high})),
+            st,dist:found.dist,msl:st.datums.MSL-(st.datums[st.chart_datum]??st.datums.MSL),key:placeKey(lat,lon)};
+      auto=null;applyCorr();
+      if(found.dist>=5)modelCorr(st,lat,lon,my);
     }else{
       const u=`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=sea_level_height_msl&timeformat=unixtime&past_days=1&forecast_days=3&cell_selection=sea`;
       const r=await fetch(u);const j=await r.json();
@@ -302,7 +353,7 @@ async function load(lat,lon,name){
       const t=j.hourly.time,h=j.hourly.sea_level_height_msl;
       const pts=t.map((s,i)=>({t:s*1000,h:h[i]})).filter(p=>p.h!=null);
       if(pts.length<10) throw new Error('Für diesen Ort gibt es keine Gezeitendaten. Liegt er am Meer?');
-      data=pts;exList=null;
+      data=pts;exList=null;base=null;
       src={station:false,text:'Kein Pegel in der Nähe: Modelldaten von Open-Meteo, Zeiten können bis zu einer Stunde abweichen · Höhen relativ zum Meeresspiegel'};
     }
     loadWeather(lat,lon,my);
@@ -355,7 +406,15 @@ function render(){
   $('sub').textContent=`Wasser ${rising?'steigt':'fällt'}${next?` · noch ${dur(next.t-now)}`:''}`;
   $('next').innerHTML=fut.slice(0,4).map(x=>[x.hi?'Hochwasser':'Niedrigwasser',x]).map(([l,x],i)=>`<div class="box${i?'':' first'}"><span class="ic${x.hi?'':' lo'}">${x.hi?'↑':'↓'}</span><span>${l}</span><b>${fmtT(new Date(x.t))}</b><span>${fmtDay(new Date(x.t))} · ${fmtH(x.h)} m</span></div>`).join('');
   draw(ex,now);
-  $('src').textContent=src?src.text:'';
+  $('src').innerHTML='';
+  if(src){
+    const t=document.createElement('span');t.textContent=src.text;$('src').appendChild(t);
+    if(src.station){
+      const c=document.createElement('span');c.className='adj';
+      c.innerHTML=`<span>Eigene Korrektur</span><button type="button" data-d="-5" aria-label="5 Minuten früher">−5</button><b>${src.man>0?'+':''}${src.man} Min.</b><button type="button" data-d="5" aria-label="5 Minuten später">+5</button>${src.man?'<button type="button" data-d="0" class="rs">zurücksetzen</button>':''}`;
+      $('src').appendChild(c);
+    }
+  }
   renderMoon(now);
 }
 
@@ -459,6 +518,10 @@ function renderMoon(now){
 }
 
 $('loc').addEventListener('click',locate);
+$('src').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-d]');if(!b||!base)return;
+  const d=+b.dataset.d,v=d?getOff(base.key)+d:0;setOff(base.key,v);applyCorr();render();
+});
 showRecent();
 new ResizeObserver(()=>data&&render()).observe($('chart'));
 setInterval(()=>data&&render(),60e3);
