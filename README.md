@@ -8,6 +8,9 @@ Kleine Web-App, die zeigt, ob am aktuellen Standort gerade Ebbe oder Flut ist.
 - Mondphase mit Springtide/Nipptide und Tidenhub
 - Zuletzt gesuchte Orte (nur im eigenen Browser gespeichert)
 - Als App auf dem Homescreen installierbar (Manifest + Icon)
+- Badeampel (Gewitter, Wellen, Wind, Wassertemperatur, Niedrigwasser) und Sonnenuntergang mit Wasserstand
+- Wetter und Meer (Open-Meteo), Hero mit Regen, Schnee, Sternen, Mond und Wellen je nach Wind
+- Offline-Modus: Gezeiten werden auf dem Gerät berechnet (Service Worker `sw.js`; bei Daten-Updates `V` erhöhen)
 
 ## Daten
 

@@ -33,12 +33,40 @@ main{max-width:640px;margin:0 auto;padding:0 17px 48px}
 .bar{width:64px;height:6px;border-radius:9px;background:rgba(255,255,255,.35);overflow:hidden}
 .bar i{display:block;height:100%;background:#fff;border-radius:9px}
 .water{position:absolute;left:0;right:0;bottom:0;height:var(--lvl);transition:height 1.2s ease;pointer-events:none}
-.water svg{position:absolute;left:0;bottom:100%;width:200%;height:28px;background:none;border-radius:0;margin-bottom:-1px}
-.water .w1{animation:drift 9s linear infinite}.water .w2{animation:drift 14s linear infinite reverse;opacity:.6;bottom:calc(100% + 6px)}
+.water svg{position:absolute;left:0;bottom:100%;width:200%;height:var(--wh,28px);background:none;border-radius:0;margin-bottom:-1px}
+.water .w1{animation:drift var(--wd,9s) linear infinite}.water .w2{animation:drift calc(var(--wd,9s)*1.6) linear infinite reverse;opacity:.6;bottom:calc(100% + 6px)}
 .water div{position:absolute;inset:0;background:linear-gradient(180deg,#1677c9,#0b4f8f)}
 #hero.night .water div{background:linear-gradient(180deg,#123f73,#071f3d)}
 @keyframes drift{to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.water svg{animation:none!important}}
+/* Effekte im Hero: Regen, Schnee, Sterne, Mond, Blitz */
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#fx .drop{position:absolute;top:-30px;width:1.5px;height:22px;border-radius:2px;background:linear-gradient(transparent,rgba(255,255,255,.75));animation:fall linear infinite}
+#fx .flake{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite}
+#fx .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite alternate}
+#fx .moonfx{position:absolute;top:calc(env(safe-area-inset-top) + 22px);right:22px;width:46px;height:46px;filter:drop-shadow(0 0 14px rgba(255,230,160,.45))}
+#fx .flash{position:absolute;inset:0;background:#fff;opacity:0;animation:flash 7s infinite}
+@keyframes fall{to{transform:translate(-30px,480px)}}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+@keyframes flash{0%,93%,97%,100%{opacity:0}94%,98%{opacity:.35}}
+#hero.storm{background:linear-gradient(180deg,#3b4656 0%,#7d8ea3 100%)}
+#hero.grey{background:linear-gradient(180deg,#6f8aa6 0%,#aac2d8 100%)}
+#hero.night.grey,#hero.night.storm{background:linear-gradient(180deg,#121a26 0%,#2b3a4f 100%)}
+@media(prefers-reduced-motion:reduce){.water svg,#fx *{animation:none!important}#fx .drop,#fx .flake{display:none}}
+/* Badeampel */
+.bath{background:var(--card);border-radius:22px;padding:17px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.bath:empty{display:none}
+.lamp{grid-row:span 2;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:26px;font-weight:700}
+.lamp.g{background:#1fa453;box-shadow:0 0 0 6px color-mix(in srgb,#1fa453 22%,transparent)}
+.lamp.y{background:#e8a317;box-shadow:0 0 0 6px color-mix(in srgb,#e8a317 22%,transparent)}
+.lamp.r{background:#d93025;box-shadow:0 0 0 6px color-mix(in srgb,#d93025 22%,transparent)}
+.bath b{font-size:20px;font-weight:600;line-height:1.2}
+.bath ul{margin:0;padding:0;list-style:none;font-size:14px;letter-spacing:-.224px;color:var(--mut)}
+.bath li::before{content:"· "}
+.sunset{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;background:linear-gradient(90deg,color-mix(in srgb,#f0a27a 28%,var(--card)),var(--card));font-size:14px;letter-spacing:-.224px}
+.sunset svg{width:26px;height:26px;flex:none}
+.sunset b{font-size:15px}
+#offline{display:none;position:relative;z-index:2;margin:10px 0 0;font-size:13px;font-weight:600;opacity:.9}
+body.off #offline{display:block}
 .hwx{position:absolute;left:24px;right:24px;bottom:22px;z-index:2;display:flex;align-items:center;gap:12px;font-size:15px}
 .hwx:empty{display:none}
 .hwx svg{width:40px;height:40px;flex:none}
@@ -47,7 +75,7 @@ main{max-width:640px;margin:0 auto;padding:0 17px 48px}
 .lvl{position:absolute;right:18px;bottom:calc(var(--lvl) + 14px);z-index:2;font-size:13px;font-weight:600;padding:3px 9px;border-radius:9999px;background:rgba(255,255,255,.9);color:#0b4f8f;transition:bottom 1.2s ease}
 .lvl:empty{display:none}
 h2{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;letter-spacing:-.1px;color:var(--mut);margin:26px 4px 8px}
-h2:has(+.wx:empty),h2:has(+.grid:empty),h2:has(+#chart:empty){display:none}
+h2:has(+.wx:empty),h2:has(+.bath:empty),h2:has(+.grid:empty),h2:has(+#chart:empty){display:none}
 h2 svg{width:16px;height:16px;flex:none;background:none;border-radius:0;color:var(--blue)}
 #chart:empty,#chart:empty+#src{display:none}
 #chart{display:block;width:100%;height:220px;background:var(--card);border-radius:22px}
@@ -93,11 +121,13 @@ small{display:block;color:var(--mut);font-size:12px;letter-spacing:-.12px;line-h
 <body>
 <main>
   <header id="hero">
+    <div id="fx"></div>
     <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Gezeiten jetzt</h1>
     <p id="place">Standort wird ermittelt …</p>
     <p id="state">…</p>
     <p id="sub"></p>
     <div class="pill" id="pill"></div>
+    <p id="offline">Offline: Gezeiten werden auf dem Handy berechnet, Wetter braucht Internet.</p>
     <span class="lvl" id="lvl"></span>
     <div class="hwx" id="hwx"></div>
     <div class="water" aria-hidden="true">
@@ -106,6 +136,8 @@ small{display:block;color:var(--mut);font-size:12px;letter-spacing:-.12px;line-h
       <div></div>
     </div>
   </header>
+  <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M4 13l4-3 4 3 4-3 4 3M2 19c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-1"/></svg>Baden jetzt</h2>
+  <div class="bath" id="bath"></div>
   <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l4-8 4 5 4-9 6 12"/></svg>Verlauf heute</h2>
   <svg id="chart" role="img" aria-label="Wasserstand-Kurve"></svg>
   <p id="src"></p>
@@ -133,7 +165,7 @@ const fmtDay=d=>d.toDateString()===new Date().toDateString()?'heute':d.toLocaleD
 const fmtD=d=>{const t=new Date();const same=d.toDateString()===t.toDateString();return (same?'heute ':d.toLocaleDateString('de-DE',{weekday:'short'})+' ')+fmtT(d)};
 let data=null;
 
-let seq=0,exList=null,src=null,nights=[];
+let seq=0,exList=null,src=null,nights=[],wxNow=null;
 
 // Wetter (Open-Meteo Forecast) und Meer (Open-Meteo Marine): unabhängig von den Gezeiten, Fehler sind nicht schlimm
 const WMO={0:'Klar',1:'Überwiegend klar',2:'Teilweise bewölkt',3:'Bedeckt',45:'Nebel',48:'Nebel mit Reif',51:'Leichter Nieselregen',53:'Nieselregen',55:'Starker Nieselregen',56:'Gefrierender Niesel',57:'Gefrierender Niesel',61:'Leichter Regen',63:'Regen',65:'Starker Regen',66:'Gefrierender Regen',67:'Gefrierender Regen',71:'Leichter Schneefall',73:'Schneefall',75:'Starker Schneefall',77:'Schneegriesel',80:'Leichte Schauer',81:'Schauer',82:'Heftige Schauer',85:'Schneeschauer',86:'Schneeschauer',95:'Gewitter',96:'Gewitter mit Hagel',99:'Gewitter mit Hagel'};
@@ -156,7 +188,7 @@ function wxIcon(code,day){
 const DIRS=['N','NO','O','SO','S','SW','W','NW'];
 const dirName=d=>DIRS[Math.round(d/45)%8];
 async function loadWeather(lat,lon,my){
-  $('wx').textContent='';$('hwx').textContent='';nights=[];
+  $('wx').textContent='';$('hwx').textContent='';nights=[];wxNow=null;
   const f=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&daily=sunrise,sunset,uv_index_max,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timeformat=unixtime&timezone=auto&past_days=1&forecast_days=4`;
   const m=`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=wave_height,wave_period,sea_surface_temperature&cell_selection=sea`;
   const get=u=>fetch(u).then(r=>r.json()).catch(()=>fetch(u).then(r=>r.json())).catch(()=>null);
@@ -165,8 +197,8 @@ async function loadWeather(lat,lon,my){
   const c=w.current,d=w.daily,today=1;
   const ss=d.sunrise.map((r,i)=>[r*1000,d.sunset[i]*1000]);
   nights=ss.slice(0,-1).map(([,set],i)=>[set,ss[i+1][0]]);
-  if(data)render();
   const sc=sea&&sea.current||{};
+  wxNow={c,d,sc,ss,tz:w.timezone};
   const n=v=>v==null||isNaN(v);
   const t=ms=>new Date(ms).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:w.timezone});
   const cells=[
@@ -180,6 +212,58 @@ async function loadWeather(lat,lon,my){
   $('hwx').innerHTML=`${wxIcon(c.weather_code,c.is_day).replace(/var\(--mut\)/g,'#e8f1fb').replace(/var\(--blue\)/g,'#9fd3f5').replace(/var\(--ink\)/g,'#fff')}<b>${Math.round(c.temperature_2m)}°</b><span>${WMO[c.weather_code]||''}${n(sc.sea_surface_temperature)?'':`<br>Wasser ${Math.round(sc.sea_surface_temperature)} °C`}</span>`;
   $('wx').innerHTML=`<div class="wxtop">${wxIcon(c.weather_code,c.is_day)}<div><b>${Math.round(c.temperature_2m)}°</b><span>${WMO[c.weather_code]||''} · gefühlt ${Math.round(c.apparent_temperature)}° · ${Math.round(d.temperature_2m_min[today])}° bis ${Math.round(d.temperature_2m_max[today])}°</span></div></div>
   <div class="wxg">${cells.map(([l,v,s])=>`<div>${l}<b>${v}</b>${s}</div>`).join('')}</div>`;
+  if(data)render();
+}
+const RAIN=c=>(c>=51&&c<=67)||(c>=80&&c<=82)||c>=95,SNOW=c=>(c>=71&&c<=77)||c===85||c===86;
+// Badeampel: Gewitter, Wellen, Wind, Starkregen, Wassertemperatur und Niedrigwasser
+function renderBath(now,h,rising,last,next){
+  const box=$('bath');
+  if(!wxNow){box.textContent='';return}
+  const {c,d,sc}=wxNow,wave=sc.wave_height,sst=sc.sea_surface_temperature,uv=d.uv_index_max[1];
+  const red=[],yel=[],tips=[];
+  if(c.weather_code>=95)red.push('Gewitter: raus aus dem Wasser');
+  if(wave>=1.5)red.push(`hohe Wellen (${wave.toFixed(1)} m)`);else if(wave>=0.8)yel.push(`Wellen ${wave.toFixed(1)} m, Strömung möglich`);
+  if(c.wind_gusts_10m>=60)red.push(`Sturmböen ${Math.round(c.wind_gusts_10m)} km/h`);else if(c.wind_gusts_10m>=45||c.wind_speed_10m>=30)yel.push(`kräftiger Wind, Böen ${Math.round(c.wind_gusts_10m)} km/h`);
+  if([65,67,82].includes(c.weather_code))yel.push('starker Regen');
+  if(sst!=null&&sst<12)red.push(`sehr kaltes Wasser (${Math.round(sst)} °C)`);else if(sst!=null&&sst<17)yel.push(`kühles Wasser (${Math.round(sst)} °C)`);
+  if(last&&next){
+    const lo=Math.min(last.h,next.h),hi=Math.max(last.h,next.h),f=(h-lo)/((hi-lo)||1);
+    if(f<.25)yel.push('wenig Wasser: Steine, Riff oder Watt können frei liegen');
+    else if(f>.6)tips.push(rising?'Flut kommt: viel Wasser zum Schwimmen':'viel Wasser zum Schwimmen');
+  }
+  if(uv>=8)tips.push(`UV ${Math.round(uv)}: Sonnenschutz, mittags Schatten`);
+  if(sst!=null&&sst>=16)tips.push(`Wasser ${Math.round(sst)} °C`);
+  const k=red.length?'r':yel.length?'y':'g';
+  const title={r:'Heute lieber nicht baden',y:'Baden mit Vorsicht',g:'Gut zum Baden'}[k];
+  const items=[...red,...yel,...(k==='g'?tips:tips.slice(0,1))];
+  box.innerHTML=`<span class="lamp ${k}">${k==='g'?'✓':'!'}</span><b>${title}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')||'<li>ruhige Bedingungen</li>'}</ul>${sunsetRow()}`;
+}
+// Sonnenuntergang mit Wasserstand
+function sunsetRow(){
+  const now=Date.now(),set=wxNow.ss.map(x=>x[1]).find(t=>t>now-30*6e4);
+  if(!set||!data||set>data[data.length-1].t)return'';
+  const h=at(set),up=at(set+10*6e4)>h,t=new Date(set).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:wxNow.tz});
+  const day=new Date(set).toDateString()===new Date().toDateString()?'Heute':'Morgen';
+  return `<div class="sunset"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 17a8 8 0 0 1 16 0z" fill="#f08a4b"/><path d="M2 20h22M6 23h14" stroke="#f08a4b" stroke-width="2" stroke-linecap="round"/></svg><span><b>${day} Sonnenuntergang ${t}</b><br>Wasser dann ${fmtH(h)} m und ${up?'steigend':'fallend'}</span></div>`;
+}
+// Hero-Effekte: Regen/Schnee, Sterne und Mond nachts, Blitze, Wellen nach Wind
+let fxKey='';
+function updateFx(night,now){
+  const hero=$('hero'),c=wxNow&&wxNow.c,code=c?c.weather_code:-1,wind=c?c.wind_speed_10m:12;
+  hero.style.setProperty('--wh',Math.round(24+Math.min(wind,60)/60*30)+'px');
+  hero.style.setProperty('--wd',(Math.max(3,11-wind/6)).toFixed(1)+'s');
+  hero.classList.toggle('storm',code>=95);hero.classList.toggle('grey',code===3||(code>=45&&code<95&&code!==-1&&!SNOW(code)&&code>3));
+  const key=[night,code,Math.round(moonAge(now))].join();
+  if(key===fxKey)return;fxKey=key;
+  const R=(a,b)=>(a+Math.random()*(b-a)).toFixed(2);let html='';
+  if(night){
+    for(let i=0;i<40;i++)html+=`<i class="star" style="left:${R(0,100)}%;top:${R(0,50)}%;animation-delay:${R(0,3)}s"></i>`;
+    if(!RAIN(code)&&code!==3)html+=moonSvg(moonAge(now)).replace('<svg','<svg class="moonfx"').replace('var(--line)','rgba(255,255,255,.15)');
+  }
+  if(RAIN(code)){const n=code>=63&&code!==80?70:35;for(let i=0;i<n;i++)html+=`<i class="drop" style="left:${R(-5,105)}%;animation-duration:${R(.6,1.1)}s;animation-delay:${R(0,1.5)}s"></i>`}
+  if(SNOW(code))for(let i=0;i<40;i++)html+=`<i class="flake" style="left:${R(-5,105)}%;animation-duration:${R(4,8)}s;animation-delay:${R(0,6)}s"></i>`;
+  if(code>=95)html+='<i class="flash"></i>';
+  $('fx').innerHTML=html;
 }
 function uvText(u){if(u==null)return'';return u<3?'niedrig':u<6?'mittel':u<8?'hoch':u<11?'sehr hoch':'extrem'}
 const MAXKM=150;
@@ -265,6 +349,7 @@ function render(){
   const night=nights.length?nights.some(([a,b])=>now>=a&&now<b):(new Date().getHours()<6||new Date().getHours()>=19);
   const dusk=!night&&nights.some(([a,b])=>Math.abs(now-a)<45*6e4||Math.abs(now-b)<45*6e4);
   hero.classList.toggle('night',night);hero.classList.toggle('dusk',dusk);
+  updateFx(night,now);renderBath(now,h,rising,last,next);
   if(last&&next){const p=Math.round((now-last.t)/(next.t-last.t)*100);
     $('pill').innerHTML=`<span class="bar"><i style="width:${p}%"></i></span>${p} % bis ${next.hi?'Hochwasser':'Niedrigwasser'} · ${fmtT(new Date(next.t))}`;}
   $('sub').textContent=`Wasser ${rising?'steigt':'fällt'}${next?` · noch ${dur(next.t-now)}`:''}`;
@@ -313,7 +398,7 @@ $('f').addEventListener('submit',async e=>{
     const p=await geocode(q);
     if(!p){$('place').textContent='';$('err').textContent='Ort nicht gefunden. Versuch es z. B. mit „Ko Lanta“ oder „Büsum“.';return}
     load(p.lat,p.lon,p.name);addRecent(p);
-  }catch{$('err').textContent='Suche fehlgeschlagen.'}
+  }catch{$('err').textContent=navigator.onLine?'Suche fehlgeschlagen.':'Offline: Die Suche braucht Internet. Gespeicherte Orte und dein Standort funktionieren.'}
 });
 
 // 1. OpenStreetMap (versteht Freitext wie „Thailand Koh Lanta“), 2. Open-Meteo als Rückfall
@@ -377,6 +462,9 @@ $('loc').addEventListener('click',locate);
 showRecent();
 new ResizeObserver(()=>data&&render()).observe($('chart'));
 setInterval(()=>data&&render(),60e3);
+const onl=()=>document.body.classList.toggle('off',!navigator.onLine);
+addEventListener('online',onl);addEventListener('offline',onl);onl();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 locate();
 }
 </script>
