@@ -111,6 +111,7 @@ button.sec{background:transparent;color:var(--blue);padding-inline:0}
 .wxg div{font-size:13px;letter-spacing:-.224px;color:var(--mut)}
 .wxg b{display:block;font-size:17px;font-weight:600;color:var(--ink);white-space:nowrap}
 .wxg i{display:inline-block;font-style:normal}
+.uvd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
 #src{font-size:14px;letter-spacing:-.224px;color:var(--mut);margin:10px 4px 0}
 .adj{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px}
 .adj b{color:var(--ink);font-weight:600;min-width:62px;text-align:center}
@@ -240,7 +241,7 @@ const DIRS=['N','NO','O','SO','S','SW','W','NW'];
 const dirName=d=>DIRS[Math.round(d/45)%8];
 async function loadWeather(lat,lon,my){
   $('wx').textContent='';$('hwx').textContent='';nights=[];wxNow=null;
-  const f=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&daily=sunrise,sunset,uv_index_max,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timeformat=unixtime&timezone=auto&past_days=1&forecast_days=4`;
+  const f=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day,uv_index&daily=sunrise,sunset,uv_index_max,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timeformat=unixtime&timezone=auto&past_days=1&forecast_days=4`;
   const m=`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=wave_height,wave_period,sea_surface_temperature&cell_selection=sea`;
   const get=u=>fetch(u).then(r=>r.json()).catch(()=>fetch(u).then(r=>r.json())).catch(()=>null);
   const [w,sea]=await Promise.all([get(f),get(m)]);
@@ -256,11 +257,11 @@ async function loadWeather(lat,lon,my){
     ['Wind',`<i style="transform:rotate(${c.wind_direction_10m+180}deg)">↑</i> ${Math.round(c.wind_speed_10m)} km/h`,`aus ${dirName(c.wind_direction_10m)} · Böen ${Math.round(c.wind_gusts_10m)}`],
     ['Wasser',n(sc.sea_surface_temperature)?'–':`${Math.round(sc.sea_surface_temperature)} °C`,'Oberfläche'],
     ['Wellen',n(sc.wave_height)?'–':`${sc.wave_height.toFixed(1)} m`,n(sc.wave_period)?'':`alle ${Math.round(sc.wave_period)} s`],
-    ['UV-Index',n(d.uv_index_max[today])?'–':Math.round(d.uv_index_max[today]),uvText(d.uv_index_max[today])],
+    ['UV jetzt',n(c.uv_index)?'–':`<span class="uvd" style="background:${uvColor(c.uv_index)}"></span>${Math.round(c.uv_index)}`,`${n(c.uv_index)?'':uvText(c.uv_index)}${n(d.uv_index_max[today])?'':` · max ${Math.round(d.uv_index_max[today])}`}`],
     ['Regenrisiko',n(d.precipitation_probability_max[today])?'–':`${d.precipitation_probability_max[today]} %`,'heute'],
     ['Sonne auf',`${t(ss[today][0])}`,`bis ${t(ss[today][1])}`],
   ];
-  $('hwx').innerHTML=`${wxIcon(c.weather_code,c.is_day).replace(/var\(--mut\)/g,'#e8f1fb').replace(/var\(--blue\)/g,'#9fd3f5').replace(/var\(--ink\)/g,'#fff')}<b>${Math.round(c.temperature_2m)}°</b><span>${WMO[c.weather_code]||''}${n(sc.sea_surface_temperature)?'':`<br>Wasser ${Math.round(sc.sea_surface_temperature)} °C`}</span>`;
+  $('hwx').innerHTML=`${wxIcon(c.weather_code,c.is_day).replace(/var\(--mut\)/g,'#e8f1fb').replace(/var\(--blue\)/g,'#9fd3f5').replace(/var\(--ink\)/g,'#fff')}<b>${Math.round(c.temperature_2m)}°</b><span>${WMO[c.weather_code]||''}${n(sc.sea_surface_temperature)?'':`<br>Wasser ${Math.round(sc.sea_surface_temperature)} °C`}${c.is_day&&!n(c.uv_index)?` · UV ${Math.round(c.uv_index)}`:''}</span>`;
   $('wx').innerHTML=`<div class="wxtop">${wxIcon(c.weather_code,c.is_day)}<div><b>${Math.round(c.temperature_2m)}°</b><span>${WMO[c.weather_code]||''} · gefühlt ${Math.round(c.apparent_temperature)}° · ${Math.round(d.temperature_2m_min[today])}° bis ${Math.round(d.temperature_2m_max[today])}°</span></div></div>
   <div class="wxg">${cells.map(([l,v,s])=>`<div>${l}<b>${v}</b>${s}</div>`).join('')}</div>`;
   if(data)render();
@@ -270,7 +271,7 @@ const RAIN=c=>(c>=51&&c<=67)||(c>=80&&c<=82)||c>=95,SNOW=c=>(c>=71&&c<=77)||c===
 function renderBath(now,h,rising,last,next){
   const box=$('bath');
   if(!wxNow){box.textContent='';return}
-  const {c,d,sc}=wxNow,wave=sc.wave_height,sst=sc.sea_surface_temperature,uv=d.uv_index_max[1];
+  const {c,d,sc}=wxNow,wave=sc.wave_height,sst=sc.sea_surface_temperature,uv=d.uv_index_max[1],uvNow=c.uv_index;
   const red=[],yel=[],tips=[];
   if(c.weather_code>=95)red.push('Gewitter: raus aus dem Wasser');
   if(wave>=1.5)red.push(`hohe Wellen (${wave.toFixed(1)} m)`);else if(wave>=0.8)yel.push(`Wellen ${wave.toFixed(1)} m, Strömung möglich`);
@@ -282,7 +283,9 @@ function renderBath(now,h,rising,last,next){
     if(f<.25)yel.push('wenig Wasser: Steine, Riff oder Watt können frei liegen');
     else if(f>.6)tips.push(rising?'Flut kommt: viel Wasser zum Schwimmen':'viel Wasser zum Schwimmen');
   }
-  if(uv>=8)tips.push(`UV ${Math.round(uv)}: Sonnenschutz, mittags Schatten`);
+  if(uvNow>=6)tips.unshift(`UV jetzt ${Math.round(uvNow)} (${uvText(uvNow)}): Sonnencreme, Schatten suchen`);
+  else if(uvNow>=3)tips.unshift(`UV jetzt ${Math.round(uvNow)}: Sonnencreme`);
+  else if(uv>=8&&c.is_day&&Date.now()<wxNow.ss[1][1]-4*36e5)tips.push(`UV steigt heute bis ${Math.round(uv)}: Sonnenschutz einplanen`);
   if(sst!=null&&sst>=16)tips.push(`Wasser ${Math.round(sst)} °C`);
   const k=red.length?'r':yel.length?'y':'g';
   const title={r:'Heute lieber nicht baden',y:'Baden mit Vorsicht',g:'Gut zum Baden'}[k];
@@ -316,6 +319,7 @@ function updateFx(night,now){
   if(code>=95)html+='<i class="flash"></i>';
   $('fx').innerHTML=html;
 }
+const uvColor=u=>u<3?'#3ea72d':u<6?'#e8c51a':u<8?'#f18b00':u<11?'#e53210':'#b567a4';
 function uvText(u){if(u==null)return'';return u<3?'niedrig':u<6?'mittel':u<8?'hoch':u<11?'sehr hoch':'extrem'}
 const MAXKM=150;
 let idxP=null;const tiles={};
