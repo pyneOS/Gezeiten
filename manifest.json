@@ -1,6 +1,6 @@
 {
-  "name": "Gezeiten – Ebbe oder Flut",
-  "short_name": "Gezeiten",
+  "name": "Tidely – Ebbe oder Flut",
+  "short_name": "Tidely",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

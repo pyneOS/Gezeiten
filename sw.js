@@ -1,6 +1,6 @@
 // Offline-Modus: App, Rechenbibliothek und Stationsdaten werden zwischengespeichert.
 // Version erhöhen, wenn sich Daten oder Bibliothek ändern.
-const V = 'gezeiten-v1';
+const V = 'tidely-v2';
 const CORE = ['./', 'index.html', 'manifest.json', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'vendor/tide-predictor.min.js', 'data/index.json'];
 
