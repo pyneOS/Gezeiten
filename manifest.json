@@ -1,6 +1,6 @@
 {
-  "name": "Tidely – Ebbe oder Flut",
-  "short_name": "Tidely",
+  "name": "Gezeiten – Ebbe oder Flut",
+  "short_name": "Gezeiten",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -17,5 +17,6 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "lang": "de"
 }

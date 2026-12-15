@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<title>Tidely – Ebbe oder Flut</title>
+<title>Gezeiten – Ebbe oder Flut</title>
 <script src="vendor/tide-predictor.min.js"></script>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json" id="mf">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tidely">
+<meta name="apple-mobile-web-app-title" content="Gezeiten">
 <style>
 /* Stil nach Apple DESIGN.md (VoltAgent/awesome-design-md) */
 :root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#272729);--ink:light-dark(#1d1d1f,#fff);--mut:light-dark(#7a7a7a,#a1a1a6);--line:light-dark(#e0e0e0,#3a3a3c);--blue:light-dark(#0066cc,#2997ff);--fill:light-dark(#e8f1fb,#16304d)}
@@ -113,6 +113,9 @@ button.sec{background:transparent;color:var(--blue);padding-inline:0}
 .wxg i{display:inline-block;font-style:normal}
 .uvd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
 #src{font-size:14px;letter-spacing:-.224px;color:var(--mut);margin:10px 4px 0}
+.lang{display:flex;gap:6px;margin-top:20px}
+.lang button{min-height:36px;padding:6px 14px;font-size:14px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.lang button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .adj{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px}
 .adj b{color:var(--ink);font-weight:600;min-width:62px;text-align:center}
 .adj button{min-height:36px;min-width:44px;padding:4px 12px;font-size:15px;background:var(--card);color:var(--blue);border:1px solid var(--line)}
@@ -157,9 +160,9 @@ small{display:block;color:var(--mut);font-size:12px;letter-spacing:-.12px;line-h
     <path class="lw" d="M-60 300 C20 250 100 250 180 300 S340 350 420 300 S540 250 600 280 V560 H-60Z" fill="#2997ff"/>
     <path class="lw2" d="M-60 360 C20 310 100 310 180 360 S340 410 420 360 S540 310 600 340 V560 H-60Z" fill="#f2f7fc"/>
   </svg></div>
-  <h2>Tidely</h2>
-  <p class="tag">Ebbe oder Flut, genau jetzt</p>
-  <p class="st"><span class="dots"><i></i><i></i><i></i></span><span id="splashMsg">Wird gestartet …</span></p>
+  <h2 data-i18n="app">Gezeiten</h2>
+  <p class="tag" data-i18n="tag">Ebbe oder Flut, genau jetzt</p>
+  <p class="st"><span class="dots"><i></i><i></i><i></i></span><span id="splashMsg" data-i18n="starting">Wird gestartet …</span></p>
   <div class="sea" aria-hidden="true">
     <svg class="b" viewBox="0 0 1200 30" preserveAspectRatio="none"><path d="M0 15 Q75 3 150 15 T300 15 T450 15 T600 15 T750 15 T900 15 T1050 15 T1200 15 V30 H0Z" fill="#5fb0ea"/></svg>
     <svg class="a" viewBox="0 0 1200 30" preserveAspectRatio="none"><path d="M0 15 Q100 0 200 15 T400 15 T600 15 T800 15 T1000 15 T1200 15 V30 H0Z" fill="#0a4a86"/></svg>
@@ -169,13 +172,13 @@ small{display:block;color:var(--mut);font-size:12px;letter-spacing:-.12px;line-h
 <main>
   <header id="hero">
     <div id="fx"></div>
-    <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Gezeiten jetzt</h1>
+    <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span data-i18n="nowTitle">Gezeiten jetzt</span></h1>
     <p id="place">&nbsp;</p>
     <p id="state">&nbsp;</p>
     <p id="sub"></p>
     <div class="pill" id="pill"></div>
     <div class="hbtns" id="hbtns"></div>
-    <p id="offline">Offline: Gezeiten werden auf dem Handy berechnet, Wetter braucht Internet.</p>
+    <p id="offline" data-i18n="offline">Offline: Gezeiten werden auf dem Handy berechnet, Wetter braucht Internet.</p>
     <span class="lvl" id="lvl"></span>
     <div class="hwx" id="hwx"></div>
     <div class="water" aria-hidden="true">
@@ -184,36 +187,121 @@ small{display:block;color:var(--mut);font-size:12px;letter-spacing:-.12px;line-h
       <div></div>
     </div>
   </header>
-  <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M4 13l4-3 4 3 4-3 4 3M2 19c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-1"/></svg>Baden jetzt</h2>
+  <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M4 13l4-3 4 3 4-3 4 3M2 19c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5-1"/></svg><span data-i18n="hBath">Baden jetzt</span></h2>
   <div class="bath" id="bath"></div>
-  <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l4-8 4 5 4-9 6 12"/></svg>Verlauf heute</h2>
-  <svg id="chart" role="img" aria-label="Wasserstand-Kurve"></svg>
+  <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l4-8 4 5 4-9 6 12"/></svg><span data-i18n="hCurve">Verlauf heute</span></h2>
+  <svg id="chart" role="img" aria-label="Wasserstand-Kurve" data-i18n-aria="chartAria"></svg>
   <p id="src"></p>
-  <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Nächste Gezeiten</h2>
+  <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="hNext">Nächste Gezeiten</span></h2>
   <div class="grid" id="next"></div>
-  <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 18a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 6 18z"/></svg>Wetter und Meer</h2>
+  <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 18a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 6 18z"/></svg><span data-i18n="hWx">Wetter und Meer</span></h2>
   <div class="wx" id="wx"></div>
-  <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Mond und Tidenhub</h2>
+  <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span data-i18n="hMoon">Mond und Tidenhub</span></h2>
   <div class="moon" id="moon"></div>
-  <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Ort wählen</h2>
+  <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span data-i18n="hPlace">Ort wählen</span></h2>
   <p id="err"></p>
   <form id="f">
-    <input id="q" placeholder="Ort suchen, z. B. Büsum" autocomplete="off">
-    <button>Suchen</button>
+    <input id="q" placeholder="Ort suchen, z. B. Büsum" data-i18n-ph="ph" autocomplete="off">
+    <button data-i18n="search">Suchen</button>
   </form>
   <div id="recent"></div>
-  <button type="button" class="sec" id="loc">Meinen Standort nutzen ›</button>
-  <small>Gezeiten berechnet aus den harmonischen Konstanten der nächsten Pegelstation (<a href="https://github.com/openwatersio/tide-database">Neaps-Gezeitendatenbank</a>: TICON-4 CC BY 4.0, NOAA u. a.). Ohne Pegel im Umkreis von 150 km: Modelldaten von Open-Meteo. Wetter und Meer: Open-Meteo. Ortssuche: © OpenStreetMap-Mitwirkende. Nicht für die Navigation geeignet, verbindlich sind die amtlichen Gezeitentafeln (z. B. BSH).</small>
+  <button type="button" class="sec" id="loc" data-i18n="useLoc">Meinen Standort nutzen ›</button>
+  <div class="lang" role="group" aria-label="Sprache / Language"><button type="button" data-lang="de">Deutsch</button><button type="button" data-lang="en">English</button></div>
+  <small data-i18n-html="foot"></small>
 </main>
 <script>
 {
 const $=id=>document.getElementById(id);
-const fmtT=d=>d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
-const fmtDay=d=>d.toDateString()===new Date().toDateString()?'heute':d.toLocaleDateString('de-DE',{weekday:'short'}).replace('.','');
-const fmtD=d=>{const t=new Date();const same=d.toDateString()===t.toDateString();return (same?'heute ':d.toLocaleDateString('de-DE',{weekday:'short'})+' ')+fmtT(d)};
+// ---------- Sprache: Deutsch / English ----------
+const I18N={
+de:{app:'Gezeiten',title:'Gezeiten – Ebbe oder Flut',tag:'Ebbe oder Flut, genau jetzt',starting:'Wird gestartet …',nowTitle:'Gezeiten jetzt',
+  offline:'Offline: Gezeiten werden auf dem Handy berechnet, Wetter braucht Internet.',
+  hBath:'Baden jetzt',hCurve:'Verlauf heute',hNext:'Nächste Gezeiten',hWx:'Wetter und Meer',hMoon:'Mond und Tidenhub',hPlace:'Ort wählen',
+  chartAria:'Wasserstand-Kurve',ph:'Ort suchen, z. B. Büsum',search:'Suchen',useLoc:'Meinen Standort nutzen ›',
+  foot:'Gezeiten berechnet aus den harmonischen Konstanten der nächsten Pegelstation (<a href="https://github.com/openwatersio/tide-database">Neaps-Gezeitendatenbank</a>: TICON-4 CC BY 4.0, NOAA u. a.). Ohne Pegel im Umkreis von 150 km: Modelldaten von Open-Meteo. Wetter und Meer: Open-Meteo. Ortssuche: © OpenStreetMap-Mitwirkende. Nicht für die Navigation geeignet, verbindlich sind die amtlichen Gezeitentafeln (z. B. BSH).',
+  high:'Hochwasser',low:'Niedrigwasser',flood:'Flut',ebb:'Ebbe',rising:'Wasser steigt',falling:'Wasser fällt',left:d=>`noch ${d}`,
+  toNext:(p,w,t)=>`${p} % bis ${w} · ${t}`,today:'heute',tomorrow:'Morgen',Today:'Heute',now:'jetzt',
+  min:m=>`${m} Min.`,hmin:(h,m)=>`${h} Std. ${m} Min.`,
+  locating:'Standort wird ermittelt …',calculating:'Gezeiten werden berechnet …',lastPlace:n=>`Letzter Ort: ${n}`,
+  yourLoc:'Dein Standort',yourLocC:(a,b)=>`Dein Standort (${a}°, ${b}°)`,searching:'Suche …',
+  welcome:'Willkommen',where:'Wo bist du?',askTail:' Such einen Ort oder erlaube den Standort.',btnSearch:'Ort suchen',btnLoc:'Standort nutzen',
+  noGeo:'Dieses Gerät gibt keinen Standort heraus.',denied:'Der Standort ist nicht freigegeben.',failed:'Der Standort war nicht zu ermitteln.',
+  notFound:'Ort nicht gefunden. Versuch es z. B. mit „Ko Lanta“ oder „Büsum“.',searchFail:'Suche fehlgeschlagen.',
+  searchOff:'Offline: Die Suche braucht Internet. Gespeicherte Orte und dein Standort funktionieren.',
+  noData:'Für diesen Ort gibt es keine Gezeitendaten. Liegt er am Meer?',loadFail:'Laden fehlgeschlagen.',
+  srcStation:(n,d)=>`Berechnet für Pegel ${d<3?'vor Ort':n+' ('+Math.round(d)+' km)'}`,
+  srcAuto:(l,r)=>`, übertragen auf deinen Ort: ${l} Min., Tidenhub ×${r}`,srcNoAuto:', ohne Ortsanpassung',
+  srcDatum:d=>` · Höhen über Seekartennull (${d})`,
+  srcModel:'Kein Pegel in der Nähe: Modelldaten von Open-Meteo, Zeiten können bis zu einer Stunde abweichen · Höhen relativ zum Meeresspiegel',
+  ownCorr:'Eigene Korrektur',earlier:'5 Minuten früher',later:'5 Minuten später',reset:'zurücksetzen',
+  wind:'Wind',water:'Wasser',surface:'Oberfläche',waves:'Wellen',every:s=>`alle ${s} s`,uvNow:'UV jetzt',rain:'Regenrisiko',sunrise:'Sonne auf',until:t=>`bis ${t}`,
+  from:d=>`aus ${d}`,gusts:'Böen',feels:'gefühlt',to:'bis',waterT:t=>`Wasser ${t} °C`,
+  dirs:['N','NO','O','SO','S','SW','W','NW'],uvLv:['niedrig','mittel','hoch','sehr hoch','extrem'],
+  wmo:{0:'Klar',1:'Überwiegend klar',2:'Teilweise bewölkt',3:'Bedeckt',45:'Nebel',48:'Nebel mit Reif',51:'Leichter Nieselregen',53:'Nieselregen',55:'Starker Nieselregen',56:'Gefrierender Niesel',57:'Gefrierender Niesel',61:'Leichter Regen',63:'Regen',65:'Starker Regen',66:'Gefrierender Regen',67:'Gefrierender Regen',71:'Leichter Schneefall',73:'Schneefall',75:'Starker Schneefall',77:'Schneegriesel',80:'Leichte Schauer',81:'Schauer',82:'Heftige Schauer',85:'Schneeschauer',86:'Schneeschauer',95:'Gewitter',96:'Gewitter mit Hagel',99:'Gewitter mit Hagel'},
+  bStorm:'Gewitter: raus aus dem Wasser',bHighW:w=>`hohe Wellen (${w} m)`,bWaves:w=>`Wellen ${w} m, Strömung möglich`,
+  bGale:g=>`Sturmböen ${g} km/h`,bWind:g=>`kräftiger Wind, Böen ${g} km/h`,bRain:'starker Regen',
+  bCold:t=>`sehr kaltes Wasser (${t} °C)`,bCool:t=>`kühles Wasser (${t} °C)`,bShallow:'wenig Wasser: Steine, Riff oder Watt können frei liegen',
+  bFloodIn:'Flut kommt: viel Wasser zum Schwimmen',bDeep:'viel Wasser zum Schwimmen',
+  bUvHigh:(u,l)=>`UV jetzt ${u} (${l}): Sonnencreme, Schatten suchen`,bUv:u=>`UV jetzt ${u}: Sonnencreme`,bUvLater:u=>`UV steigt heute bis ${u}: Sonnenschutz einplanen`,
+  bWater:t=>`Wasser ${t} °C`,bR:'Heute lieber nicht baden',bY:'Baden mit Vorsicht',bG:'Gut zum Baden',bCalm:'ruhige Bedingungen',
+  sunset:(d,t)=>`${d} Sonnenuntergang ${t}`,sunsetW:(h,up)=>`Wasser dann ${h} m und ${up?'steigend':'fallend'}`,
+  moonN:['Neumond','Zunehmende Sichel','Zunehmender Halbmond','Zunehmender Mond','Vollmond','Abnehmender Mond','Abnehmender Halbmond','Abnehmende Sichel','Neumond'],
+  spring:'Springtide: großer Tidenhub',neap:'Nipptide: kleiner Tidenhub',smaller:'Tidenhub wird kleiner',bigger:'Tidenhub wird größer',
+  lit:p=>`${p} % beleuchtet`,rangeToday:r=>` · Tidenhub heute ${r} m`,nextSpring:d=>`Nächste Springtide am ${d}`},
+en:{app:'Tides',title:'Tides – high or low tide',tag:'High or low tide, right now',starting:'Starting …',nowTitle:'Tides now',
+  offline:'Offline: tides are calculated on your phone, weather needs internet.',
+  hBath:'Swimming now',hCurve:'Today’s curve',hNext:'Next tides',hWx:'Weather and sea',hMoon:'Moon and tidal range',hPlace:'Choose a place',
+  chartAria:'Water level curve',ph:'Search a place, e.g. Brighton',search:'Search',useLoc:'Use my location ›',
+  foot:'Tides calculated from the harmonic constants of the nearest tide station (<a href="https://github.com/openwatersio/tide-database">Neaps tide database</a>: TICON-4 CC BY 4.0, NOAA and others). No station within 150 km: model data from Open-Meteo. Weather and sea: Open-Meteo. Place search: © OpenStreetMap contributors. Not for navigation; official tide tables are authoritative.',
+  high:'High tide',low:'Low tide',flood:'Rising tide',ebb:'Falling tide',rising:'Water rising',falling:'Water falling',left:d=>`${d} to go`,
+  toNext:(p,w,t)=>`${p} % to ${w.toLowerCase()} · ${t}`,today:'today',tomorrow:'Tomorrow',Today:'Today',now:'now',
+  min:m=>`${m} min`,hmin:(h,m)=>`${h} h ${m} min`,
+  locating:'Finding your location …',calculating:'Calculating tides …',lastPlace:n=>`Last place: ${n}`,
+  yourLoc:'Your location',yourLocC:(a,b)=>`Your location (${a}°, ${b}°)`,searching:'Searching …',
+  welcome:'Welcome',where:'Where are you?',askTail:' Search for a place or allow location access.',btnSearch:'Search a place',btnLoc:'Use location',
+  noGeo:'This device does not share its location.',denied:'Location access is not allowed.',failed:'Your location could not be found.',
+  notFound:'Place not found. Try e.g. “Ko Lanta” or “Brighton”.',searchFail:'Search failed.',
+  searchOff:'Offline: search needs internet. Saved places and your location still work.',
+  noData:'No tide data for this place. Is it by the sea?',loadFail:'Loading failed.',
+  srcStation:(n,d)=>`Calculated for ${d<3?'the local tide station':'tide station '+n+' ('+Math.round(d)+' km)'}`,
+  srcAuto:(l,r)=>`, adjusted to your location: ${l} min, range ×${r}`,srcNoAuto:', no local adjustment',
+  srcDatum:d=>` · heights above chart datum (${d})`,
+  srcModel:'No tide station nearby: model data from Open-Meteo, times may be up to an hour off · heights relative to mean sea level',
+  ownCorr:'Your correction',earlier:'5 minutes earlier',later:'5 minutes later',reset:'reset',
+  wind:'Wind',water:'Water',surface:'surface',waves:'Waves',every:s=>`every ${s} s`,uvNow:'UV now',rain:'Rain chance',sunrise:'Sunrise',until:t=>`sunset ${t}`,
+  from:d=>`from ${d}`,gusts:'gusts',feels:'feels like',to:'to',waterT:t=>`Water ${t} °C`,
+  dirs:['N','NE','E','SE','S','SW','W','NW'],uvLv:['low','moderate','high','very high','extreme'],
+  wmo:{0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Light showers',81:'Showers',82:'Violent showers',85:'Snow showers',86:'Snow showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with hail'},
+  bStorm:'Thunderstorm: get out of the water',bHighW:w=>`high waves (${w} m)`,bWaves:w=>`waves ${w} m, currents possible`,
+  bGale:g=>`gale-force gusts ${g} km/h`,bWind:g=>`strong wind, gusts ${g} km/h`,bRain:'heavy rain',
+  bCold:t=>`very cold water (${t} °C)`,bCool:t=>`cool water (${t} °C)`,bShallow:'shallow water: rocks, reef or mudflats may be exposed',
+  bFloodIn:'Tide coming in: plenty of water for swimming',bDeep:'plenty of water for swimming',
+  bUvHigh:(u,l)=>`UV now ${u} (${l}): sunscreen, find shade`,bUv:u=>`UV now ${u}: sunscreen`,bUvLater:u=>`UV rises to ${u} today: plan sun protection`,
+  bWater:t=>`water ${t} °C`,bR:'Better not swim today',bY:'Swim with caution',bG:'Good for swimming',bCalm:'calm conditions',
+  sunset:(d,t)=>`${d} sunset ${t}`,sunsetW:(h,up)=>`Water then ${h} m and ${up?'rising':'falling'}`,
+  moonN:['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent','New moon'],
+  spring:'Spring tide: large tidal range',neap:'Neap tide: small tidal range',smaller:'Tidal range decreasing',bigger:'Tidal range increasing',
+  lit:p=>`${p} % illuminated`,rangeToday:r=>` · tidal range today ${r} m`,nextSpring:d=>`Next spring tide ${d}`}};
+let L=(()=>{try{const v=localStorage.getItem('gz-lang');if(v==='de'||v==='en')return v}catch{}return (navigator.language||'en').toLowerCase().startsWith('de')?'de':'en'})();
+const T=(k,...a)=>{const v=I18N[L][k];return typeof v==='function'?v(...a):v};
+const LOC=()=>L==='de'?'de-DE':'en-GB';
+function applyStatic(){
+  document.documentElement.lang=L;document.title=T('title');
+  document.querySelector('meta[name=apple-mobile-web-app-title]').content=T('app');
+  $('mf').href=L==='de'?'manifest.json':'manifest-en.json';
+  for(const e of document.querySelectorAll('[data-i18n]'))e.textContent=T(e.dataset.i18n);
+  for(const e of document.querySelectorAll('[data-i18n-ph]'))e.placeholder=T(e.dataset.i18nPh);
+  for(const e of document.querySelectorAll('[data-i18n-aria]'))e.setAttribute('aria-label',T(e.dataset.i18nAria));
+  for(const e of document.querySelectorAll('[data-i18n-html]'))e.innerHTML=T(e.dataset.i18nHtml);
+  for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-pressed',b.dataset.lang===L);
+}
+applyStatic();
+const fmtT=d=>d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
+const fmtDay=d=>d.toDateString()===new Date().toDateString()?T('today'):d.toLocaleDateString(LOC(),{weekday:'short'}).replace('.','');
 let data=null;
 
-let seq=0,exList=null,src=null,nights=[],wxNow=null,base=null,auto=null;
+let seq=0,exList=null,src=null,nights=[],wxNow=null,base=null,auto=null,cur=null,welcomeWhy=null;
+function renderPlace(){if(!cur)return;$('place').textContent=cur.name||(cur.ok?T('yourLocC',cur.lat.toFixed(3),cur.lon.toFixed(3)):T('yourLoc'))}
 
 // Ortskorrektur 1 (automatisch): Das Open-Meteo-Modell wird am Pegel und am Zielort verglichen.
 // Zeitversatz und Verhältnis des Tidenhubs übertragen die Pegelvorhersage auf den Zielort
@@ -248,22 +336,21 @@ function saveAuto(k,v){if(!k)return;try{const o=JSON.parse(localStorage.getItem(
 const placeKey=(la,lo)=>la.toFixed(2)+','+lo.toFixed(2);
 function getOff(k){try{return(JSON.parse(localStorage.getItem('gz-off'))||{})[k]||0}catch{return 0}}
 function setOff(k,v){try{const o=JSON.parse(localStorage.getItem('gz-off'))||{};if(v)o[k]=v;else delete o[k];localStorage.setItem('gz-off',JSON.stringify(o))}catch{}}
+function srcText(){
+  if(!src.station)return T('srcModel');
+  const st=base.st,d=base.dist,sign=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v);
+  return T('srcStation',st.name,d)+(auto?T('srcAuto',sign(auto.lag),auto.ratio.toFixed(2)):d>=5?T('srcNoAuto'):'')+T('srcDatum',st.chart_datum||'LAT');
+}
 function applyCorr(){
   if(!base)return;
   const man=getOff(base.key),lag=((auto?auto.lag:0)+man)*6e4,k=auto?auto.ratio:1,m=base.msl;
   const f=p=>({...p,t:p.t+lag,h:m+(p.h-m)*k});
   data=base.data.map(f);exList=base.ex.map(f);
-  const st=base.st,d=base.dist;
-  const sign=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v);
-  let txt=`Berechnet für Pegel ${d<3?'vor Ort':st.name+' ('+Math.round(d)+' km)'}`;
-  if(auto)txt+=`, übertragen auf deinen Ort: ${sign(auto.lag)} Min., Tidenhub ×${auto.ratio.toFixed(2)}`;
-  else if(d>=5)txt+=', ohne Ortsanpassung';
-  txt+=` · Höhen über Seekartennull (${st.chart_datum||'LAT'})`;
-  src={station:true,text:txt,man};
+  src={station:true,man};
 }
 
 // Wetter (Open-Meteo Forecast) und Meer (Open-Meteo Marine): unabhängig von den Gezeiten, Fehler sind nicht schlimm
-const WMO={0:'Klar',1:'Überwiegend klar',2:'Teilweise bewölkt',3:'Bedeckt',45:'Nebel',48:'Nebel mit Reif',51:'Leichter Nieselregen',53:'Nieselregen',55:'Starker Nieselregen',56:'Gefrierender Niesel',57:'Gefrierender Niesel',61:'Leichter Regen',63:'Regen',65:'Starker Regen',66:'Gefrierender Regen',67:'Gefrierender Regen',71:'Leichter Schneefall',73:'Schneefall',75:'Starker Schneefall',77:'Schneegriesel',80:'Leichte Schauer',81:'Schauer',82:'Heftige Schauer',85:'Schneeschauer',86:'Schneeschauer',95:'Gewitter',96:'Gewitter mit Hagel',99:'Gewitter mit Hagel'};
+const wmo=c=>T('wmo')[c]||'';
 function wxIcon(code,day){
   const sun=day?'<circle cx="20" cy="20" r="8" fill="#f5c542"/><g stroke="#f5c542" stroke-width="2.5" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>{const r=Math.PI*a/180;return`<line x1="${20+12*Math.cos(r)}" y1="${20+12*Math.sin(r)}" x2="${20+15*Math.cos(r)}" y2="${20+15*Math.sin(r)}"/>`}).join('')+'</g>'
     :'<path d="M26 8a12 12 0 1 0 8 19A10 10 0 0 1 26 8z" fill="#f5c542"/>';
@@ -280,8 +367,7 @@ function wxIcon(code,day){
   else g=cloud(2,0,'var(--mut)')+'<path d="M28 36l-8 10h6l-3 8 10-12h-6l3-6z" fill="#f5c542"/>';
   return `<svg viewBox="0 0 52 52" aria-hidden="true">${g}</svg>`;
 }
-const DIRS=['N','NO','O','SO','S','SW','W','NW'];
-const dirName=d=>DIRS[Math.round(d/45)%8];
+const dirName=d=>T('dirs')[Math.round(d/45)%8];
 async function loadWeather(lat,lon,my){
   $('wx').textContent='';$('hwx').textContent='';nights=[];wxNow=null;
   const f=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day,uv_index&daily=sunrise,sunset,uv_index_max,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timeformat=unixtime&timezone=auto&past_days=1&forecast_days=4`;
@@ -294,20 +380,25 @@ async function loadWeather(lat,lon,my){
   nights=ss.slice(0,-1).map(([,set],i)=>[set,ss[i+1][0]]);
   const sc=sea&&sea.current||{};
   wxNow={c,d,sc,ss,tz:w.timezone};
-  const n=v=>v==null||isNaN(v);
-  const t=ms=>new Date(ms).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:w.timezone});
-  const cells=[
-    ['Wind',`<i style="transform:rotate(${c.wind_direction_10m+180}deg)">↑</i> ${Math.round(c.wind_speed_10m)} km/h`,`aus ${dirName(c.wind_direction_10m)} · Böen ${Math.round(c.wind_gusts_10m)}`],
-    ['Wasser',n(sc.sea_surface_temperature)?'–':`${Math.round(sc.sea_surface_temperature)} °C`,'Oberfläche'],
-    ['Wellen',n(sc.wave_height)?'–':`${sc.wave_height.toFixed(1)} m`,n(sc.wave_period)?'':`alle ${Math.round(sc.wave_period)} s`],
-    ['UV jetzt',n(c.uv_index)?'–':`<span class="uvd" style="background:${uvColor(c.uv_index)}"></span>${Math.round(c.uv_index)}`,`${n(c.uv_index)?'':uvText(c.uv_index)}${n(d.uv_index_max[today])?'':` · max ${Math.round(d.uv_index_max[today])}`}`],
-    ['Regenrisiko',n(d.precipitation_probability_max[today])?'–':`${d.precipitation_probability_max[today]} %`,'heute'],
-    ['Sonne auf',`${t(ss[today][0])}`,`bis ${t(ss[today][1])}`],
-  ];
-  $('hwx').innerHTML=`${wxIcon(c.weather_code,c.is_day).replace(/var\(--mut\)/g,'#e8f1fb').replace(/var\(--blue\)/g,'#9fd3f5').replace(/var\(--ink\)/g,'#fff')}<b>${Math.round(c.temperature_2m)}°</b><span>${WMO[c.weather_code]||''}${n(sc.sea_surface_temperature)?'':`<br>Wasser ${Math.round(sc.sea_surface_temperature)} °C`}${c.is_day&&!n(c.uv_index)?` · UV ${Math.round(c.uv_index)}`:''}</span>`;
-  $('wx').innerHTML=`<div class="wxtop">${wxIcon(c.weather_code,c.is_day)}<div><b>${Math.round(c.temperature_2m)}°</b><span>${WMO[c.weather_code]||''} · gefühlt ${Math.round(c.apparent_temperature)}° · ${Math.round(d.temperature_2m_min[today])}° bis ${Math.round(d.temperature_2m_max[today])}°</span></div></div>
-  <div class="wxg">${cells.map(([l,v,s])=>`<div>${l}<b>${v}</b>${s}</div>`).join('')}</div>`;
+  renderWx();
   if(data)render();
+}
+function renderWx(){
+  if(!wxNow)return;
+  const {c,d,sc,ss,tz}=wxNow,today=1;
+  const n=v=>v==null||isNaN(v);
+  const t=ms=>new Date(ms).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit',timeZone:tz});
+  const cells=[
+    [T('wind'),`<i style="transform:rotate(${c.wind_direction_10m+180}deg)">↑</i> ${Math.round(c.wind_speed_10m)} km/h`,`${T('from',dirName(c.wind_direction_10m))} · ${T('gusts')} ${Math.round(c.wind_gusts_10m)}`],
+    [T('water'),n(sc.sea_surface_temperature)?'–':`${Math.round(sc.sea_surface_temperature)} °C`,T('surface')],
+    [T('waves'),n(sc.wave_height)?'–':`${sc.wave_height.toFixed(1)} m`,n(sc.wave_period)?'':T('every',Math.round(sc.wave_period))],
+    [T('uvNow'),n(c.uv_index)?'–':`<span class="uvd" style="background:${uvColor(c.uv_index)}"></span>${Math.round(c.uv_index)}`,`${n(c.uv_index)?'':uvText(c.uv_index)}${n(d.uv_index_max[today])?'':` · max ${Math.round(d.uv_index_max[today])}`}`],
+    [T('rain'),n(d.precipitation_probability_max[today])?'–':`${d.precipitation_probability_max[today]} %`,T('today')],
+    [T('sunrise'),`${t(ss[today][0])}`,T('until',t(ss[today][1]))],
+  ];
+  $('hwx').innerHTML=`${wxIcon(c.weather_code,c.is_day).replace(/var\(--mut\)/g,'#e8f1fb').replace(/var\(--blue\)/g,'#9fd3f5').replace(/var\(--ink\)/g,'#fff')}<b>${Math.round(c.temperature_2m)}°</b><span>${wmo(c.weather_code)}${n(sc.sea_surface_temperature)?'':`<br>${T('waterT',Math.round(sc.sea_surface_temperature))}`}${c.is_day&&!n(c.uv_index)?` · UV ${Math.round(c.uv_index)}`:''}</span>`;
+  $('wx').innerHTML=`<div class="wxtop">${wxIcon(c.weather_code,c.is_day)}<div><b>${Math.round(c.temperature_2m)}°</b><span>${wmo(c.weather_code)} · ${T('feels')} ${Math.round(c.apparent_temperature)}° · ${Math.round(d.temperature_2m_min[today])}° ${T('to')} ${Math.round(d.temperature_2m_max[today])}°</span></div></div>
+  <div class="wxg">${cells.map(([l,v,s])=>`<div>${l}<b>${v}</b>${s}</div>`).join('')}</div>`;
 }
 const RAIN=c=>(c>=51&&c<=67)||(c>=80&&c<=82)||c>=95,SNOW=c=>(c>=71&&c<=77)||c===85||c===86;
 // Badeampel: Gewitter, Wellen, Wind, Starkregen, Wassertemperatur und Niedrigwasser
@@ -316,32 +407,32 @@ function renderBath(now,h,rising,last,next){
   if(!wxNow){box.textContent='';return}
   const {c,d,sc}=wxNow,wave=sc.wave_height,sst=sc.sea_surface_temperature,uv=d.uv_index_max[1],uvNow=c.uv_index;
   const red=[],yel=[],tips=[];
-  if(c.weather_code>=95)red.push('Gewitter: raus aus dem Wasser');
-  if(wave>=1.5)red.push(`hohe Wellen (${wave.toFixed(1)} m)`);else if(wave>=0.8)yel.push(`Wellen ${wave.toFixed(1)} m, Strömung möglich`);
-  if(c.wind_gusts_10m>=60)red.push(`Sturmböen ${Math.round(c.wind_gusts_10m)} km/h`);else if(c.wind_gusts_10m>=45||c.wind_speed_10m>=30)yel.push(`kräftiger Wind, Böen ${Math.round(c.wind_gusts_10m)} km/h`);
-  if([65,67,82].includes(c.weather_code))yel.push('starker Regen');
-  if(sst!=null&&sst<12)red.push(`sehr kaltes Wasser (${Math.round(sst)} °C)`);else if(sst!=null&&sst<17)yel.push(`kühles Wasser (${Math.round(sst)} °C)`);
+  if(c.weather_code>=95)red.push(T('bStorm'));
+  if(wave>=1.5)red.push(T('bHighW',wave.toFixed(1)));else if(wave>=0.8)yel.push(T('bWaves',wave.toFixed(1)));
+  if(c.wind_gusts_10m>=60)red.push(T('bGale',Math.round(c.wind_gusts_10m)));else if(c.wind_gusts_10m>=45||c.wind_speed_10m>=30)yel.push(T('bWind',Math.round(c.wind_gusts_10m)));
+  if([65,67,82].includes(c.weather_code))yel.push(T('bRain'));
+  if(sst!=null&&sst<12)red.push(T('bCold',Math.round(sst)));else if(sst!=null&&sst<17)yel.push(T('bCool',Math.round(sst)));
   if(last&&next){
     const lo=Math.min(last.h,next.h),hi=Math.max(last.h,next.h),f=(h-lo)/((hi-lo)||1);
-    if(f<.25)yel.push('wenig Wasser: Steine, Riff oder Watt können frei liegen');
-    else if(f>.6)tips.push(rising?'Flut kommt: viel Wasser zum Schwimmen':'viel Wasser zum Schwimmen');
+    if(f<.25)yel.push(T('bShallow'));
+    else if(f>.6)tips.push(rising?T('bFloodIn'):T('bDeep'));
   }
-  if(uvNow>=6)tips.unshift(`UV jetzt ${Math.round(uvNow)} (${uvText(uvNow)}): Sonnencreme, Schatten suchen`);
-  else if(uvNow>=3)tips.unshift(`UV jetzt ${Math.round(uvNow)}: Sonnencreme`);
-  else if(uv>=8&&c.is_day&&Date.now()<wxNow.ss[1][1]-4*36e5)tips.push(`UV steigt heute bis ${Math.round(uv)}: Sonnenschutz einplanen`);
-  if(sst!=null&&sst>=16)tips.push(`Wasser ${Math.round(sst)} °C`);
+  if(uvNow>=6)tips.unshift(T('bUvHigh',Math.round(uvNow),uvText(uvNow)));
+  else if(uvNow>=3)tips.unshift(T('bUv',Math.round(uvNow)));
+  else if(uv>=8&&c.is_day&&Date.now()<wxNow.ss[1][1]-4*36e5)tips.push(T('bUvLater',Math.round(uv)));
+  if(sst!=null&&sst>=16)tips.push(T('bWater',Math.round(sst)));
   const k=red.length?'r':yel.length?'y':'g';
-  const title={r:'Heute lieber nicht baden',y:'Baden mit Vorsicht',g:'Gut zum Baden'}[k];
+  const title={r:T('bR'),y:T('bY'),g:T('bG')}[k];
   const items=[...red,...yel,...(k==='g'?tips:tips.slice(0,1))];
-  box.innerHTML=`<span class="lamp ${k}">${k==='g'?'✓':'!'}</span><b>${title}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')||'<li>ruhige Bedingungen</li>'}</ul>${sunsetRow()}`;
+  box.innerHTML=`<span class="lamp ${k}">${k==='g'?'✓':'!'}</span><b>${title}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')||`<li>${T('bCalm')}</li>`}</ul>${sunsetRow()}`;
 }
 // Sonnenuntergang mit Wasserstand
 function sunsetRow(){
   const now=Date.now(),set=wxNow.ss.map(x=>x[1]).find(t=>t>now-30*6e4);
   if(!set||!data||set>data[data.length-1].t)return'';
-  const h=at(set),up=at(set+10*6e4)>h,t=new Date(set).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:wxNow.tz});
-  const day=new Date(set).toDateString()===new Date().toDateString()?'Heute':'Morgen';
-  return `<div class="sunset"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 17a8 8 0 0 1 16 0z" fill="#f08a4b"/><path d="M2 20h22M6 23h14" stroke="#f08a4b" stroke-width="2" stroke-linecap="round"/></svg><span><b>${day} Sonnenuntergang ${t}</b><br>Wasser dann ${fmtH(h)} m und ${up?'steigend':'fallend'}</span></div>`;
+  const h=at(set),up=at(set+10*6e4)>h,t=new Date(set).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit',timeZone:wxNow.tz});
+  const day=new Date(set).toDateString()===new Date().toDateString()?T('Today'):T('tomorrow');
+  return `<div class="sunset"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 17a8 8 0 0 1 16 0z" fill="#f08a4b"/><path d="M2 20h22M6 23h14" stroke="#f08a4b" stroke-width="2" stroke-linecap="round"/></svg><span><b>${T('sunset',day,t)}</b><br>${T('sunsetW',fmtH(h),up)}</span></div>`;
 }
 // Hero-Effekte: Regen/Schnee, Sterne und Mond nachts, Blitze, Wellen nach Wind
 let fxKey='';
@@ -363,7 +454,7 @@ function updateFx(night,now){
   $('fx').innerHTML=html;
 }
 const uvColor=u=>u<3?'#3ea72d':u<6?'#e8c51a':u<8?'#f18b00':u<11?'#e53210':'#b567a4';
-function uvText(u){if(u==null)return'';return u<3?'niedrig':u<6?'mittel':u<8?'hoch':u<11?'sehr hoch':'extrem'}
+function uvText(u){if(u==null)return'';return T('uvLv')[u<3?0:u<6?1:u<8?2:u<11?3:4]}
 const MAXKM=150;
 let idxP=null;const tiles={};
 function km(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
@@ -380,8 +471,8 @@ async function stationFor(lat,lon){
 
 async function load(lat,lon,name){
   const my=++seq;lat=+lat;lon=+lon;
-  $('err').textContent='';$('hbtns').textContent='';splash('Gezeiten werden berechnet …');
-  if(!$('splash'))$('state').textContent='…';$('place').textContent=name||'Dein Standort';
+  $('err').textContent='';$('hbtns').textContent='';splash(T('calculating'));welcomeWhy=null;
+  cur={lat,lon,name};if(!$('splash'))$('state').textContent='…';renderPlace();
   try{
     const now=Date.now(),start=new Date(now-24*36e5),end=new Date(now+72*36e5);
     let found=null;
@@ -403,14 +494,14 @@ async function load(lat,lon,name){
       if(my!==seq)return;
       const t=j.hourly.time,h=j.hourly.sea_level_height_msl;
       const pts=t.map((s,i)=>({t:s*1000,h:h[i]})).filter(p=>p.h!=null);
-      if(pts.length<10) throw new Error('Für diesen Ort gibt es keine Gezeitendaten. Liegt er am Meer?');
+      if(pts.length<10) throw new Error(T('noData'));
       data=pts;exList=null;base=null;
-      src={station:false,text:'Kein Pegel in der Nähe: Modelldaten von Open-Meteo, Zeiten können bis zu einer Stunde abweichen · Höhen relativ zum Meeresspiegel'};
+      src={station:false};
     }
     loadWeather(lat,lon,my);
-    if(!name) $('place').textContent=`Dein Standort (${lat.toFixed(3)}°, ${lon.toFixed(3)}°)`;
+    cur.ok=true;renderPlace();
     render();hideSplash();
-  }catch(e){hideSplash();$('state').textContent='–';$('err').textContent=e.message||'Laden fehlgeschlagen.'}
+  }catch(e){hideSplash();$('state').textContent='–';$('err').textContent=e.message||T('loadFail')}
 }
 
 // Kubische Interpolation (Catmull-Rom) für glatte Kurve
@@ -439,9 +530,9 @@ function render(){
   const ex=exList||extrema(),fut=ex.filter(x=>x.t>now),past=ex.filter(x=>x.t<=now);
   const last=past[past.length-1],next=fut[0];
   let label;
-  if(next&&next.t-now<45*60e3) label=next.hi?'Hochwasser':'Niedrigwasser';
-  else if(last&&now-last.t<45*60e3) label=last.hi?'Hochwasser':'Niedrigwasser';
-  else label=rising?'Flut':'Ebbe';
+  if(next&&next.t-now<45*60e3) label=T(next.hi?'high':'low');
+  else if(last&&now-last.t<45*60e3) label=T(last.hi?'high':'low');
+  else label=T(rising?'flood':'ebb');
   $('state').innerHTML=`${label} <span class="arrow">${rising?'↑':'↓'}</span>`;
   // Wasserstand im Hero: Anteil zwischen letztem Niedrig- und nächstem Hochwasser
   const lo=Math.min(...[last,next].filter(Boolean).map(x=>x.h)),hi=Math.max(...[last,next].filter(Boolean).map(x=>x.h));
@@ -453,16 +544,16 @@ function render(){
   hero.classList.toggle('night',night);hero.classList.toggle('dusk',dusk);
   updateFx(night,now);renderBath(now,h,rising,last,next);
   if(last&&next){const p=Math.round((now-last.t)/(next.t-last.t)*100);
-    $('pill').innerHTML=`<span class="bar"><i style="width:${p}%"></i></span>${p} % bis ${next.hi?'Hochwasser':'Niedrigwasser'} · ${fmtT(new Date(next.t))}`;}
-  $('sub').textContent=`Wasser ${rising?'steigt':'fällt'}${next?` · noch ${dur(next.t-now)}`:''}`;
-  $('next').innerHTML=fut.slice(0,4).map(x=>[x.hi?'Hochwasser':'Niedrigwasser',x]).map(([l,x],i)=>`<div class="box${i?'':' first'}"><span class="ic${x.hi?'':' lo'}">${x.hi?'↑':'↓'}</span><span>${l}</span><b>${fmtT(new Date(x.t))}</b><span>${fmtDay(new Date(x.t))} · ${fmtH(x.h)} m</span></div>`).join('');
+    $('pill').innerHTML=`<span class="bar"><i style="width:${p}%"></i></span>${T('toNext',p,T(next.hi?'high':'low'),fmtT(new Date(next.t)))}`;}
+  $('sub').textContent=`${T(rising?'rising':'falling')}${next?` · ${T('left',dur(next.t-now))}`:''}`;
+  $('next').innerHTML=fut.slice(0,4).map(x=>[T(x.hi?'high':'low'),x]).map(([l,x],i)=>`<div class="box${i?'':' first'}"><span class="ic${x.hi?'':' lo'}">${x.hi?'↑':'↓'}</span><span>${l}</span><b>${fmtT(new Date(x.t))}</b><span>${fmtDay(new Date(x.t))} · ${fmtH(x.h)} m</span></div>`).join('');
   draw(ex,now);
   $('src').innerHTML='';
   if(src){
-    const t=document.createElement('span');t.textContent=src.text;$('src').appendChild(t);
+    const t=document.createElement('span');t.textContent=srcText();$('src').appendChild(t);
     if(src.station){
       const c=document.createElement('span');c.className='adj';
-      c.innerHTML=`<span>Eigene Korrektur</span><button type="button" data-d="-5" aria-label="5 Minuten früher">−5</button><b>${src.man>0?'+':''}${src.man} Min.</b><button type="button" data-d="5" aria-label="5 Minuten später">+5</button>${src.man?'<button type="button" data-d="0" class="rs">zurücksetzen</button>':''}`;
+      c.innerHTML=`<span>${T('ownCorr')}</span><button type="button" data-d="-5" aria-label="${T('earlier')}">−5</button><b>${T('min',(src.man>0?'+':'')+src.man)}</b><button type="button" data-d="5" aria-label="${T('later')}">+5</button>${src.man?`<button type="button" data-d="0" class="rs">${T('reset')}</button>`:''}`;
       $('src').appendChild(c);
     }
   }
@@ -471,7 +562,7 @@ function render(){
 
 const fmtH=v=>src&&src.station?v.toFixed(2):sgn(v);
 const sgn=v=>{const s=v.toFixed(2);return s==="-0.00"?"0.00":(v>=0?"+":"")+s};
-function dur(ms){const m=Math.round(ms/60e3);return m<60?`${m} Min.`:`${Math.floor(m/60)} Std. ${m%60} Min.`}
+function dur(ms){const m=Math.round(ms/60e3);return m<60?T('min',m):T('hmin',Math.floor(m/60),m%60)}
 
 function draw(ex,now){
   const svg=$('chart'),W=svg.clientWidth||360,H=220,pad=22;
@@ -487,7 +578,7 @@ function draw(ex,now){
     g+=`<circle cx="${cx}" cy="${cy}" r="4" fill="var(--blue)"/><text x="${cx}" y="${x.hi?cy-9:cy+18}" text-anchor="middle" font-size="12" fill="var(--mut)">${fmtT(new Date(x.t))}</text>`;
   }
   const nx=X(now);
-  g+=`<line x1="${nx}" x2="${nx}" y1="8" y2="${H}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="${nx}" cy="${Y(at(now))}" r="7" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/><text x="${nx+6}" y="${H-10}" font-size="12" fill="var(--mut)">jetzt</text>`;
+  g+=`<line x1="${nx}" x2="${nx}" y1="8" y2="${H}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="${nx}" cy="${Y(at(now))}" r="7" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/><text x="${nx+6}" y="${H-10}" font-size="12" fill="var(--mut)">${T('now')}</text>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
 }
 
@@ -500,44 +591,45 @@ setTimeout(hideSplash,15000);
 // Ohne Standort: letzten Ort laden oder freundlich fragen
 function noLocation(why){
   const r=getRecent()[0];
-  if(r){splash(`Letzter Ort: ${r.name.split(', ')[0]}`);load(r.lat,r.lon,r.name);return}
+  if(r){splash(T('lastPlace',r.name.split(', ')[0]));load(r.lat,r.lon,r.name);return}
   hideSplash();
-  $('place').textContent='Willkommen';$('state').textContent='Wo bist du?';
-  $('sub').textContent=why+' Such einen Ort oder erlaube den Standort.';
+  welcomeWhy=why;
+  $('place').textContent=T('welcome');$('state').textContent=T('where');
+  $('sub').textContent=T(why)+T('askTail');
   $('pill').textContent='';$('hero').style.setProperty('--lvl','20%');
-  $('hbtns').innerHTML='<button type="button" data-a="q">Ort suchen</button><button type="button" class="ghost" data-a="loc">Standort nutzen</button>';
+  $('hbtns').innerHTML=`<button type="button" data-a="q">${T('btnSearch')}</button><button type="button" class="ghost" data-a="loc">${T('btnLoc')}</button>`;
 }
 function locate(){
   const my=++seq;
-  if(!navigator.geolocation){noLocation('Dieses Gerät gibt keinen Standort heraus.');return}
-  splash('Standort wird ermittelt …');
+  if(!navigator.geolocation){noLocation('noGeo');return}
+  splash(T('locating'));
   navigator.geolocation.getCurrentPosition(
     p=>my===seq&&load(p.coords.latitude,p.coords.longitude),
-    e=>{if(my!==seq)return;noLocation(e&&e.code===1?'Der Standort ist nicht freigegeben.':'Der Standort war nicht zu ermitteln.')},
+    e=>{if(my!==seq)return;noLocation(e&&e.code===1?'denied':'failed')},
     {enableHighAccuracy:false,timeout:10000,maximumAge:600000});
 }
 
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();const q=$('q').value.trim();if(!q)return;
-  $('err').textContent='';$('place').textContent='Suche …';
+  $('err').textContent='';$('place').textContent=T('searching');
   try{
     const p=await geocode(q);
-    if(!p){$('place').textContent='';$('err').textContent='Ort nicht gefunden. Versuch es z. B. mit „Ko Lanta“ oder „Büsum“.';return}
+    if(!p){$('place').textContent='';$('err').textContent=T('notFound');return}
     load(p.lat,p.lon,p.name);addRecent(p);
-  }catch{$('err').textContent=navigator.onLine?'Suche fehlgeschlagen.':'Offline: Die Suche braucht Internet. Gespeicherte Orte und dein Standort funktionieren.'}
+  }catch{$('err').textContent=navigator.onLine?T('searchFail'):T('searchOff')}
 });
 
 // 1. OpenStreetMap (versteht Freitext wie „Thailand Koh Lanta“), 2. Open-Meteo als Rückfall
 async function geocode(q){
   try{
-    const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=de&q=${encodeURIComponent(q)}`);
+    const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=${L}&q=${encodeURIComponent(q)}`);
     const p=(await r.json())[0];
     if(p) return {lat:p.lat,lon:p.lon,name:[...new Set(p.display_name.split(', ').filter((x,i,a)=>i===0||i===a.length-1))].join(', ')};
   }catch{}
   const words=q.split(/[\s,]+/).filter(Boolean);
   const tries=[q,...words.map((_,i)=>words.slice(i).join(' ')),...words.map((_,i)=>words.slice(0,words.length-i).join(' '))];
   for(const t of [...new Set(tries)]){
-    const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(t)}&count=1&language=de`);
+    const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(t)}&count=1&language=${L}`);
     const p=((await r.json()).results||[])[0];
     if(p) return {lat:p.latitude,lon:p.longitude,name:[p.name,p.admin1,p.country].filter(Boolean).join(', ')};
   }
@@ -569,19 +661,18 @@ function moonSvg(age){
 }
 function renderMoon(now){
   const age=moonAge(now),ill=Math.round((1-Math.cos(2*Math.PI*age/SYN))/2*100);
-  const names=[[1.85,'Neumond'],[5.54,'zunehmende Sichel'],[9.23,'zunehmender Halbmond'],[12.92,'zunehmender Mond'],[16.61,'Vollmond'],[20.3,'abnehmender Mond'],[23.99,'abnehmender Halbmond'],[27.68,'abnehmende Sichel'],[30,'Neumond']];
-  const name=names.find(n=>age<n[0])[1];
+  const name=T('moonN')[[1.85,5.54,9.23,12.92,16.61,20.3,23.99,27.68,30].findIndex(x=>age<x)];
   const lagged=(age-1.5+SYN)%SYN,q=SYN/4,d=lagged%(SYN/2),toSpring=Math.min(d,SYN/2-d),toNeap=Math.abs(d-q);
   let kind;
-  if(toSpring<2.5) kind='Springtide: großer Tidenhub';
-  else if(toNeap<2.5) kind='Nipptide: kleiner Tidenhub';
-  else kind=d<q?'Tidenhub wird kleiner':'Tidenhub wird größer';
+  if(toSpring<2.5) kind=T('spring');
+  else if(toNeap<2.5) kind=T('neap');
+  else kind=T(d<q?'smaller':'bigger');
   // nächste Springtide: nächster Neu-/Vollmond + 1,5 Tage
   let nx=(SYN/2-(age%(SYN/2)))%(SYN/2)+1.5;if(nx>SYN/2)nx-=SYN/2;
   const nd=new Date(now+nx*864e5);
   const tday=data?data.filter(p=>p.t>now-12*36e5&&p.t<now+12*36e5).map(p=>p.h):[];
-  const hub=tday.length?` · Tidenhub heute ${(Math.max(...tday)-Math.min(...tday)).toFixed(1)} m`:'';
-  $('moon').innerHTML=`${moonSvg(age)}<div><b>${kind}</b><span>${name[0].toUpperCase()+name.slice(1)}, ${ill} % beleuchtet${hub}<br>Nächste Springtide am ${nd.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</span></div>`;
+  const hub=tday.length?T('rangeToday',(Math.max(...tday)-Math.min(...tday)).toFixed(1)):'';
+  $('moon').innerHTML=`${moonSvg(age)}<div><b>${kind}</b><span>${name}, ${T('lit',ill)}${hub}<br>${T('nextSpring',nd.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'}))}</span></div>`;
 }
 
 $('loc').addEventListener('click',locate);
@@ -591,6 +682,12 @@ $('hbtns').addEventListener('click',e=>{const a=e.target.closest('button')?.data
 $('src').addEventListener('click',e=>{
   const b=e.target.closest('button[data-d]');if(!b||!base)return;
   const d=+b.dataset.d,v=d?getOff(base.key)+d:0;setOff(base.key,v);applyCorr();render();
+});
+document.querySelector('.lang').addEventListener('click',e=>{
+  const b=e.target.closest('[data-lang]');if(!b||b.dataset.lang===L)return;
+  L=b.dataset.lang;try{localStorage.setItem('gz-lang',L)}catch{}
+  applyStatic();renderWx();
+  if(data){renderPlace();render()}else if(welcomeWhy)noLocation(welcomeWhy);
 });
 showRecent();
 new ResizeObserver(()=>data&&render()).observe($('chart'));

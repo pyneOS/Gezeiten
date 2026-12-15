@@ -1,4 +1,4 @@
-# Tidely
+# Gezeiten · Tides
 
 Kleine Web-App, die zeigt, ob am aktuellen Standort gerade Ebbe oder Flut ist.
 
